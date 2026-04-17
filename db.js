@@ -32,9 +32,6 @@ async function connect() {
     await db.collection('crawled_pages').createIndex({ file_id: 1 });
     await db.collection('crawled_pages').createIndex({ task_id: 1, url: 1 }, { unique: true });
 
-    // Users collection indexes
-    await db.collection('users').createIndex({ email: 1 }, { unique: true });
-
     console.log(`MongoDB connected: ${DB_NAME}`);
     return db;
   } catch (e) {
@@ -263,50 +260,6 @@ async function getTaskSummaries() {
   return tasks;
 }
 
-// ----------------- User Operations -----------------
-
-/**
- * Create a new user (password must be pre-hashed by caller).
- * Returns the user document without password.
- */
-async function createUser({ email, passwordHash, firstName, lastName }) {
-  if (!db) await connect();
-  const now = new Date().toISOString();
-  await db.collection('users').insertOne({
-    email: email.toLowerCase().trim(),
-    passwordHash,
-    firstName: firstName.trim(),
-    lastName: lastName.trim(),
-    created_at: now,
-    updated_at: now,
-  });
-  return { email, firstName, lastName, created_at: now };
-}
-
-/**
- * Find a user by email. Returns user document WITHOUT passwordHash.
- */
-async function getUserByEmail(email) {
-  if (!db) await connect();
-  const user = await db.collection('users').findOne(
-    { email: email.toLowerCase().trim() },
-    { projection: { _id: 0, passwordHash: 0 } }
-  );
-  return user;
-}
-
-/**
- * Find a user by email INCLUDING passwordHash (for login verification).
- */
-async function getUserWithPassword(email) {
-  if (!db) await connect();
-  const user = await db.collection('users').findOne(
-    { email: email.toLowerCase().trim() },
-    { projection: { _id: 0 } }
-  );
-  return user;
-}
-
 module.exports = {
   connect,
   disconnect,
@@ -318,8 +271,4 @@ module.exports = {
   getTaskSummaries,
   saveFileToGridFS,
   getFileContent,
-  // Auth
-  createUser,
-  getUserByEmail,
-  getUserWithPassword,
 };

@@ -280,177 +280,7 @@
             </div>
         </nav>
 
-        <!-- Authenticated user section (populated by JS) -->
-        <div id="sidebar-user" class="p-4 border-t border-slate-200">
-            <!-- Logged out state -->
-            <div id="sidebar-logged-out" class="flex flex-col gap-2">
-                <button onclick="navigateTo('login')"
-                    class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-lg transition-colors">
-                    <svg class="iconify w-4 h-4" data-icon="heroicons:arrow-right-on-rectangle"></svg>
-                    Log In
-                </button>
-                <button onclick="navigateTo('register')"
-                    class="w-full flex items-center justify-center gap-2 px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold rounded-lg transition-colors">
-                    Sign Up
-                </button>
-            </div>
-            <!-- Logged in state -->
-            <div id="sidebar-logged-in" class="hidden">
-                <div class="flex items-center gap-3 mb-3">
-                    <div id="user-avatar"
-                        class="w-9 h-9 rounded-full bg-polyu-red flex items-center justify-center text-white font-bold text-sm">
-                        --
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <p id="sidebar-user-name" class="text-sm font-semibold text-slate-900 truncate">--</p>
-                        <p id="sidebar-user-email" class="text-xs text-slate-500 truncate">--</p>
-                    </div>
-                </div>
-                <button onclick="handleLogout()"
-                    class="w-full flex items-center justify-center gap-2 px-4 py-2 border border-slate-300 text-slate-600 hover:bg-slate-50 text-sm font-medium rounded-lg transition-colors">
-                    <svg class="iconify w-4 h-4" data-icon="heroicons:arrow-left-on-rectangle"></svg>
-                    Log Out
-                </button>
-            </div>
-        </div>
     </aside>
-
-    <!-- ==================== AUTH VIEWS ==================== -->
-
-    <!-- LOGIN VIEW -->
-    <div id="view-login" class="hidden flex-1 flex items-center justify-center p-6 bg-gradient-to-br from-slate-50 to-slate-100">
-        <div class="w-full max-w-md">
-            <!-- Logo -->
-            <div class="text-center mb-8">
-                <div class="w-14 h-14 rounded-xl bg-polyu-red flex items-center justify-center text-white mx-auto mb-4 shadow-lg">
-                    <svg class="iconify w-8 h-8" data-icon="heroicons:academic-cap-solid"></svg>
-                </div>
-                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Welcome back</h1>
-                <p class="text-slate-500 mt-1">Sign in to your account</p>
-            </div>
-
-            <!-- Form Card -->
-            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
-                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-5">
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">School Email</label>
-                        <input id="login-email" type="email" required autocomplete="email"
-                            class="block w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
-                            placeholder="yourname@connect.polyu.hk">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
-                        <div class="relative">
-                            <input id="login-password" type="password" required autocomplete="current-password"
-                                class="block w-full px-4 py-3 pr-12 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
-                                placeholder="••••••••">
-                            <button type="button" onclick="togglePasswordVisibility('login-password', this)"
-                                class="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400 hover:text-slate-600">
-                                <svg class="iconify w-5 h-5" data-icon="heroicons:eye"></svg>
-                            </button>
-                        </div>
-                    </div>
-                    <div id="login-error" class="hidden text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-4 py-3"></div>
-                    <button type="submit" id="login-submit"
-                        class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-base rounded-xl shadow-md transition-all active:scale-[0.98]">
-                        Log In
-                    </button>
-                </form>
-                <div class="mt-6 text-center">
-                    <p class="text-sm text-slate-500">No account?
-                        <button onclick="navigateTo('register')" class="font-semibold text-brand-600 hover:text-brand-700 ml-1">Sign up</button>
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- REGISTER VIEW -->
-    <div id="view-register" class="hidden flex-1 flex items-center justify-center p-6 overflow-y-auto bg-gradient-to-br from-slate-50 to-slate-100">
-        <div class="w-full max-w-md py-6">
-            <!-- Logo -->
-            <div class="text-center mb-8">
-                <div class="w-14 h-14 rounded-xl bg-polyu-red flex items-center justify-center text-white mx-auto mb-4 shadow-lg">
-                    <svg class="iconify w-8 h-8" data-icon="heroicons:user-plus-solid"></svg>
-                </div>
-                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Create your account</h1>
-                <p class="text-slate-500 mt-1">Only <strong>@connect.polyu.hk</strong> or <strong>@polyu.edu.hk</strong> emails</p>
-            </div>
-
-            <!-- Form Card -->
-            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
-                <form id="register-form" onsubmit="handleRegister(event)" class="space-y-5">
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">First Name</label>
-                            <input id="reg-firstName" type="text" required autocomplete="given-name"
-                                class="block w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
-                                placeholder="Wing">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Last Name</label>
-                            <input id="reg-lastName" type="text" required autocomplete="family-name"
-                                class="block w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
-                                placeholder="Chan">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">School Email</label>
-                        <input id="reg-email" type="email" required autocomplete="email"
-                            class="block w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
-                            placeholder="yourname@connect.polyu.hk">
-                        <p class="text-xs text-slate-400 mt-1">Use your PolyU student or staff email</p>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
-                        <div class="relative">
-                            <input id="reg-password" type="password" required autocomplete="new-password" minlength="8"
-                                class="block w-full px-4 py-3 pr-12 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
-                                placeholder="At least 8 characters"
-                                oninput="checkPasswordStrength(this.value)">
-                            <button type="button" onclick="togglePasswordVisibility('reg-password', this)"
-                                class="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400 hover:text-slate-600">
-                                <svg class="iconify w-5 h-5" data-icon="heroicons:eye"></svg>
-                            </button>
-                        </div>
-                        <div id="password-strength" class="mt-1.5 hidden">
-                            <div class="flex gap-1 mb-1">
-                                <div id="str-1" class="h-1 flex-1 rounded-full bg-slate-200 transition-colors"></div>
-                                <div id="str-2" class="h-1 flex-1 rounded-full bg-slate-200 transition-colors"></div>
-                                <div id="str-3" class="h-1 flex-1 rounded-full bg-slate-200 transition-colors"></div>
-                                <div id="str-4" class="h-1 flex-1 rounded-full bg-slate-200 transition-colors"></div>
-                            </div>
-                            <p id="str-label" class="text-xs text-slate-400"></p>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Confirm Password</label>
-                        <div class="relative">
-                            <input id="reg-confirm" type="password" required autocomplete="new-password"
-                                class="block w-full px-4 py-3 pr-12 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
-                                placeholder="Repeat your password"
-                                oninput="checkPasswordMatch()">
-                            <button type="button" onclick="togglePasswordVisibility('reg-confirm', this)"
-                                class="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400 hover:text-slate-600">
-                                <svg class="iconify w-5 h-5" data-icon="heroicons:eye"></svg>
-                            </button>
-                        </div>
-                        <p id="confirm-error" class="hidden text-xs text-rose-500 mt-1"></p>
-                    </div>
-                    <div id="register-error" class="hidden text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-4 py-3"></div>
-                    <button type="submit" id="register-submit"
-                        class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-base rounded-xl shadow-md transition-all active:scale-[0.98]">
-                        Create Account
-                    </button>
-                </form>
-                <div class="mt-6 text-center">
-                    <p class="text-sm text-slate-500">Already have an account?
-                        <button onclick="navigateTo('login')" class="font-semibold text-brand-600 hover:text-brand-700 ml-1">Log in</button>
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- MAIN CONTENT AREA -->
     <main class="flex-1 flex flex-col h-screen overflow-hidden relative bg-white md:bg-slate-50">
@@ -662,30 +492,63 @@
                     <label class="block text-sm font-semibold text-slate-700 mb-2">Completed Tasks</label>
                     <select id="preview-task-select"
                         class="block w-full pl-4 pr-10 py-3 bg-white border border-slate-300 rounded-md text-base appearance-none cursor-pointer transition-all"
-                        onchange="renderPreview()">
+                        onchange="onTaskSelect()">
                         <!-- options populated by JS -->
                     </select>
+
+                    <!-- Sub-page selector for sitemap tasks -->
+                    <div id="subpage-selector-container" class="hidden mt-4">
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Select Page</label>
+                        <select id="preview-subpage-select"
+                            class="block w-full pl-4 pr-10 py-3 bg-white border border-slate-300 rounded-md text-base appearance-none cursor-pointer transition-all"
+                            onchange="onSubpageSelect()">
+                            <!-- options populated by JS -->
+                        </select>
+                    </div>
                 </div>
 
                 <!-- Output section -->
                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
                     <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-sm font-semibold text-slate-600">输出变量</h3>
+                        <div class="flex items-center gap-3">
+                            <h3 class="text-sm font-semibold text-slate-600">输出变量</h3>
+                            <span id="preview-page-info" class="hidden text-xs text-slate-400 bg-slate-100 px-2 py-1 rounded"></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="preview-loading" class="hidden text-xs text-slate-400">
+                                <svg class="animate-spin inline w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                Loading...
+                            </span>
+                        </div>
                     </div>
 
                     <div class="relative">
                         <div
                             class="flex items-center justify-between bg-slate-100 border border-slate-200 rounded-t-md px-4 py-2">
-                            <div id="preview-format" class="text-xs font-medium text-slate-600">format</div>
-                            <button id="preview-copy" class="text-slate-600 hover:text-slate-800"
-                                onclick="copyPreview()" title="Copy output">
-                                <svg class="iconify w-5 h-5" data-icon="mdi:content-copy"></svg>
-                            </button>
+                            <div class="flex items-center gap-3">
+                                <div id="preview-format" class="text-xs font-medium text-slate-600">format</div>
+                                <span id="preview-url" class="text-xs text-slate-400 truncate max-w-md"></span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button id="preview-prev" onclick="prevPage()" class="p-1 text-slate-400 hover:text-slate-600 hidden" title="Previous page">
+                                    <svg class="iconify w-4 h-4" data-icon="heroicons:chevron-left"></svg>
+                                </button>
+                                <button id="preview-next" onclick="nextPage()" class="p-1 text-slate-400 hover:text-slate-600 hidden" title="Next page">
+                                    <svg class="iconify w-4 h-4" data-icon="heroicons:chevron-right"></svg>
+                                </button>
+                                <button id="preview-copy" class="text-slate-600 hover:text-slate-800"
+                                    onclick="copyPreview()" title="Copy output">
+                                    <svg class="iconify w-5 h-5" data-icon="mdi:content-copy"></svg>
+                                </button>
+                            </div>
                         </div>
 
                         <pre id="preview-code"
                             class="whitespace-pre-wrap overflow-auto p-4 text-sm font-mono bg-white border border-t-0 border-slate-200 rounded-b-md"
-                            style="max-height:420px;"></pre>
+                            style="max-height:500px;"></pre>
                     </div>
                 </div>
             </div>
@@ -953,7 +816,7 @@
                 const storedKey = localStorage.getItem('firecrawl_api_key');
                 if (storedKey) payload.api_key = storedKey;
 
-                const res = await authFetch('/api/crawl', {
+                const res = await apiFetch('/api/crawl', {
                     method: 'POST',
                     body: JSON.stringify(payload)
                 });
@@ -1011,38 +874,12 @@
 
         // SPA Navigation Logic
         function navigateTo(viewId) {
-            const isLoggedIn = !!localStorage.getItem('auth_token');
-            const sidebar = document.getElementById('sidebar-user');
             const dashboard = document.getElementById('view-dashboard');
             const settings = document.getElementById('view-settings');
             const preview = document.getElementById('view-preview');
-            const loginView = document.getElementById('view-login');
-            const registerView = document.getElementById('view-register');
             const navDashboard = document.getElementById('nav-dashboard');
             const navSettings = document.getElementById('nav-settings');
             const navPreview = document.getElementById('nav-preview');
-
-            // Auth views — always accessible, no sidebar needed
-            if (viewId === 'login' || viewId === 'register') {
-                if (sidebar) sidebar.classList.add('hidden');
-                [dashboard, settings, preview].forEach(v => v && v.classList.add('hidden'));
-                if (loginView) loginView.classList.toggle('hidden', viewId !== 'login');
-                if (registerView) registerView.classList.toggle('hidden', viewId !== 'register');
-                return;
-            }
-
-            // All other views require authentication
-            if (!isLoggedIn) {
-                navigateTo('login');
-                return;
-            }
-
-            // Authenticated: show sidebar
-            if (sidebar) sidebar.classList.remove('hidden');
-
-            // Hide auth views
-            if (loginView) loginView.classList.add('hidden');
-            if (registerView) registerView.classList.add('hidden');
 
             // Hide all main views first
             [dashboard, settings, preview].forEach(v => v && v.classList.add('hidden'));
@@ -1169,230 +1006,10 @@
             }
         }
 
-        // ==================== Auth Functions ====================
-
-        /**
-         * Wrapper around fetch() that automatically attaches the JWT Bearer token.
-         * If the server returns 401, the user is logged out and redirected to login.
-         */
-        async function authFetch(url, options = {}) {
-            const token = localStorage.getItem('auth_token');
+        // Simple fetch wrapper
+        async function apiFetch(url, options = {}) {
             const headers = { ...(options.headers || {}), 'Content-Type': 'application/json' };
-            if (token) headers['Authorization'] = `Bearer ${token}`;
-            const res = await fetch(url, { ...options, headers });
-            if (res.status === 401) {
-                localStorage.removeItem('auth_token');
-                localStorage.removeItem('auth_user');
-                window.currentUser = null;
-                navigateTo('login');
-                return res;
-            }
-            return res;
-        }
-
-        // Global auth state
-        window.currentUser = null;
-
-        // Initialize auth UI from localStorage on load
-        function initAuth() {
-            const token = localStorage.getItem('auth_token');
-            const user = localStorage.getItem('auth_user');
-            if (token && user) {
-                try {
-                    window.currentUser = JSON.parse(user);
-                } catch (e) {
-                    window.currentUser = null;
-                }
-            }
-            updateAuthUI();
-        }
-
-        // Update sidebar and nav to reflect logged-in/out state
-        function updateAuthUI() {
-            const loggedOutEl = document.getElementById('sidebar-logged-out');
-            const loggedInEl = document.getElementById('sidebar-logged-in');
-            const userNameEl = document.getElementById('sidebar-user-name');
-            const userEmailEl = document.getElementById('sidebar-user-email');
-            const avatarEl = document.getElementById('user-avatar');
-
-            if (window.currentUser) {
-                if (loggedOutEl) loggedOutEl.classList.add('hidden');
-                if (loggedInEl) loggedInEl.classList.remove('hidden');
-                const u = window.currentUser;
-                if (userNameEl) userNameEl.textContent = `${u.firstName} ${u.lastName}`;
-                if (userEmailEl) userEmailEl.textContent = u.email;
-                if (avatarEl) {
-                    avatarEl.textContent = `${(u.firstName || '')[0] || ''}${(u.lastName || '')[0] || ''}`.toUpperCase();
-                }
-            } else {
-                if (loggedOutEl) loggedOutEl.classList.remove('hidden');
-                if (loggedInEl) loggedInEl.classList.add('hidden');
-            }
-        }
-
-        // Toggle password field visibility
-        function togglePasswordVisibility(inputId, btn) {
-            const input = document.getElementById(inputId);
-            if (!input) return;
-            const isPassword = input.type === 'password';
-            input.type = isPassword ? 'text' : 'password';
-            const icon = btn.querySelector('.iconify');
-            if (icon) {
-                icon.setAttribute('data-icon', isPassword ? 'heroicons:eye-slash' : 'heroicons:eye');
-            }
-        }
-
-        // Password strength indicator
-        function checkPasswordStrength(password) {
-            const container = document.getElementById('password-strength');
-            const bars = [
-                document.getElementById('str-1'),
-                document.getElementById('str-2'),
-                document.getElementById('str-3'),
-                document.getElementById('str-4'),
-            ];
-            const label = document.getElementById('str-label');
-            if (!container || !bars[0]) return;
-
-            if (!password) {
-                container.classList.add('hidden');
-                return;
-            }
-            container.classList.remove('hidden');
-
-            let score = 0;
-            if (password.length >= 8) score++;
-            if (password.length >= 12) score++;
-            if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
-            if (/[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password)) score++;
-
-            const colors = ['bg-rose-400', 'bg-orange-400', 'bg-yellow-400', 'bg-brand-500'];
-            const labels = ['Too short', 'Fair', 'Good', 'Strong'];
-            bars.forEach((b, i) => {
-                b.className = `h-1 flex-1 rounded-full transition-colors ${i < score ? colors[score - 1] : 'bg-slate-200'}`;
-            });
-            if (label) label.textContent = labels[Math.max(0, score - 1)];
-        }
-
-        // Confirm password match check
-        function checkPasswordMatch() {
-            const pw = document.getElementById('reg-password')?.value || '';
-            const confirm = document.getElementById('reg-confirm')?.value || '';
-            const errEl = document.getElementById('confirm-error');
-            if (!confirm) {
-                if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
-                return;
-            }
-            if (pw !== confirm) {
-                if (errEl) { errEl.textContent = 'Passwords do not match.'; errEl.classList.remove('hidden'); }
-            } else {
-                if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
-            }
-        }
-
-        // Handle login form submission
-        async function handleLogin(event) {
-            event.preventDefault();
-            const email = document.getElementById('login-email')?.value?.trim() || '';
-            const password = document.getElementById('login-password')?.value || '';
-            const errEl = document.getElementById('login-error');
-            const btn = document.getElementById('login-submit');
-
-            if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
-            if (btn) { btn.disabled = true; btn.textContent = 'Logging in...'; }
-
-            try {
-                const res = await fetch('/api/auth/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password }),
-                });
-                const data = await res.json().catch(() => ({}));
-
-                if (!res.ok || !data.success) {
-                    if (errEl) { errEl.textContent = data.error || 'Login failed.'; errEl.classList.remove('hidden'); }
-                    return;
-                }
-
-                // Store token and user
-                localStorage.setItem('auth_token', data.token);
-                localStorage.setItem('auth_user', JSON.stringify(data.user));
-                window.currentUser = data.user;
-                updateAuthUI();
-                navigateTo('dashboard');
-
-            } catch (err) {
-                if (errEl) { errEl.textContent = 'Network error. Please try again.'; errEl.classList.remove('hidden'); }
-            } finally {
-                if (btn) { btn.disabled = false; btn.textContent = 'Log In'; }
-            }
-        }
-
-        // Handle register form submission
-        async function handleRegister(event) {
-            event.preventDefault();
-            const firstName = document.getElementById('reg-firstName')?.value?.trim() || '';
-            const lastName = document.getElementById('reg-lastName')?.value?.trim() || '';
-            const email = document.getElementById('reg-email')?.value?.trim() || '';
-            const password = document.getElementById('reg-password')?.value || '';
-            const confirm = document.getElementById('reg-confirm')?.value || '';
-            const errEl = document.getElementById('register-error');
-            const btn = document.getElementById('register-submit');
-
-            if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
-
-            if (password !== confirm) {
-                if (errEl) { errEl.textContent = 'Passwords do not match.'; errEl.classList.remove('hidden'); }
-                return;
-            }
-
-            if (btn) { btn.disabled = true; btn.textContent = 'Creating account...'; }
-
-            try {
-                const res = await fetch('/api/auth/register', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ firstName, lastName, email, password }),
-                });
-                const data = await res.json().catch(() => ({}));
-
-                if (!res.ok || !data.success) {
-                    if (errEl) { errEl.textContent = data.error || 'Registration failed.'; errEl.classList.remove('hidden'); }
-                    return;
-                }
-
-                // Auto-login after register
-                localStorage.setItem('auth_token', data.token);
-                localStorage.setItem('auth_user', JSON.stringify(data.user));
-                window.currentUser = data.user;
-                updateAuthUI();
-                navigateTo('dashboard');
-
-            } catch (err) {
-                if (errEl) { errEl.textContent = 'Network error. Please try again.'; errEl.classList.remove('hidden'); }
-            } finally {
-                if (btn) { btn.disabled = false; btn.textContent = 'Create Account'; }
-            }
-        }
-
-        // Handle logout
-        async function handleLogout() {
-            const token = localStorage.getItem('auth_token');
-            if (token) {
-                try {
-                    await fetch('/api/auth/logout', {
-                        method: 'POST',
-                        headers: { 'Authorization': `Bearer ${token}` },
-                    });
-                } catch (e) {
-                    // Ignore logout API errors
-                }
-            }
-            localStorage.removeItem('auth_token');
-            localStorage.removeItem('auth_user');
-            window.currentUser = null;
-            updateAuthUI();
-            navigateTo('login');
+            return fetch(url, { ...options, headers });
         }
 
         // Replica Toggle Logic (supports element or event)
@@ -1437,40 +1054,23 @@
 
         // Init
         document.addEventListener('DOMContentLoaded', () => {
-            initAuth();
             updateDashboardRadios();
             initToggleKeyboard();
             loadTasks();
             loadDashboardDefaults();
         });
 
-        // Data Preview: completed tasks (populated from backend)
-        window.completedTasks = [];
-
-        function initPreview() {
-            const sel = document.getElementById('preview-task-select');
-            if (!sel) return;
-            sel.innerHTML = '';
-            const tasks = window.completedTasks || [];
-            tasks.forEach(t => {
-                const opt = document.createElement('option');
-                opt.value = t.id;
-                opt.textContent = t.title + ' — ' + t.format;
-                sel.appendChild(opt);
-            });
-            // select first
-            if (tasks.length) {
-                sel.value = tasks[0].id;
-                renderPreview();
-            }
-        }
-
+        // Load tasks from server and populate UI
         async function loadTasks() {
             try {
-                const r = await authFetch('/api/tasks');
-                if (!r.ok) return;
+                const r = await apiFetch('/api/tasks');
+                if (!r.ok) {
+                    console.warn('Failed to load tasks:', r.status);
+                    return;
+                }
                 const data = await r.json().catch(() => ({}));
                 const tasks = data.tasks || [];
+
                 // normalize into completedTasks array used by preview
                 window.completedTasks = tasks.map(t => ({
                     id: t.task_id || t.id || ('task_' + Date.now()),
@@ -1506,106 +1106,340 @@
             }
         }
 
-        function renderPreview() {
+        // Data Preview: completed tasks (populated from backend)
+        window.completedTasks = [];
+        window.currentTaskPages = [];  // Array of page objects for current task
+        window.currentPageIndex = 0;   // Current page index
+        window.selectedTaskId = null;  // Currently selected task ID
+
+        // Initialize preview - populate task selector
+        function initPreview() {
             const sel = document.getElementById('preview-task-select');
+            if (!sel) return;
+            sel.innerHTML = '';
+            const tasks = window.completedTasks || [];
+            tasks.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t.id;
+                const modeLabel = t.mode === 'sitemap' ? ' (sitemap)' : ' (single)';
+                opt.textContent = t.title + modeLabel + ' — ' + t.format;
+                sel.appendChild(opt);
+            });
+            // select first
+            if (tasks.length) {
+                sel.value = tasks[0].id;
+                onTaskSelect();
+            } else {
+                showEmptyPreview();
+            }
+        }
+
+        // Handle task selection - load full task details
+        async function onTaskSelect() {
+            const sel = document.getElementById('preview-task-select');
+            const container = document.getElementById('subpage-selector-container');
+            const subpageSel = document.getElementById('preview-subpage-select');
             const code = document.getElementById('preview-code');
             const fmt = document.getElementById('preview-format');
-            if (!sel || !code || !fmt) return;
-            const id = sel.value;
-            const tasks = window.completedTasks || [];
-            const task = tasks.find(t => t.id === id) || tasks[0] || { format: '', content: '' };
-            fmt.textContent = (task.format || '').toUpperCase();
-            // show cached content if present
-            code.textContent = task.content || 'Loading preview...';
+            const urlEl = document.getElementById('preview-url');
+            const pageInfo = document.getElementById('preview-page-info');
+            const prevBtn = document.getElementById('preview-prev');
+            const nextBtn = document.getElementById('preview-next');
 
-            // If task points to saved files, lazily fetch the raw file(s) to populate preview
-            (async () => {
-                try {
-                    // Case 1: single page with saved_path (local file)
-                    if (task && task.saved_path && (!task.content || task.content === '')) {
-                        const r = await authFetch('/api/raw_file?path=' + encodeURIComponent(task.saved_path));
-                        if (r.ok) {
-                            const txt = await r.text();
-                            code.textContent = txt;
-                            task.content = txt;
-                        } else {
-                            code.textContent = 'Unable to load saved file.';
-                        }
-                    }
-                    // Case 2: single page with file_id (MongoDB GridFS)
-                    else if (task && task.pages && task.pages.length === 1 && task.pages[0].file_id && (!task.content || task.content === '')) {
-                        const r = await authFetch('/api/page_content/' + task.pages[0].file_id);
-                        if (r.ok) {
-                            const txt = await r.text();
-                            code.textContent = txt;
-                            task.content = txt;
-                        } else {
-                            code.textContent = 'Unable to load saved file.';
-                        }
-                    }
-                    // Case 3: sitemap pages with saved_paths (local files)
-                    else if (task && Array.isArray(task.pages) && task.pages.some(p => p.saved_path) && (!task.content || task.content === '')) {
-                        const parts = [];
-                        for (const p of task.pages) {
-                            if (p && p.saved_path) {
-                                try {
-                                    const r = await authFetch('/api/raw_file?path=' + encodeURIComponent(p.saved_path));
-                                    if (r.ok) {
-                                        const txt = await r.text();
-                                        parts.push('URL: ' + (p.url || '') + '\n\n' + txt);
-                                        continue;
-                                    }
-                                } catch (e) {}
-                            }
-                            parts.push('URL: ' + (p.url || '') + '\n\n' + (p.content || ''));
-                        }
-                        const combined = parts.join('\n\n---\n\n');
-                        code.textContent = combined;
-                        task.content = combined;
-                    }
-                    // Case 4: sitemap pages with file_ids (MongoDB GridFS)
-                    else if (task && Array.isArray(task.pages) && task.pages.some(p => p.file_id) && (!task.content || task.content === '')) {
-                        const parts = [];
-                        for (const p of task.pages) {
-                            if (p && p.file_id) {
-                                try {
-                                    const r = await authFetch('/api/page_content/' + p.file_id);
-                                    if (r.ok) {
-                                        const txt = await r.text();
-                                        parts.push('URL: ' + (p.url || '') + (p.subfolder ? ' [' + p.subfolder + ']' : '') + '\n\n' + txt);
-                                        continue;
-                                    }
-                                } catch (e) {}
-                            }
-                            parts.push('URL: ' + (p.url || '') + '\n\n' + (p.content || ''));
-                        }
-                        const combined = parts.join('\n\n---\n\n');
-                        code.textContent = combined;
-                        task.content = combined;
-                    }
-                    // Case 5: fallback to cached content
-                    else {
-                        // keep existing content
-                    }
-                } catch (e) {
-                    console.warn('Failed to load preview content', e);
+            if (!sel) return;
+            const taskId = sel.value;
+            window.selectedTaskId = taskId;
+
+            // Reset UI
+            if (container) container.classList.add('hidden');
+            if (prevBtn) prevBtn.classList.add('hidden');
+            if (nextBtn) prevBtn.classList.add('hidden');
+            if (pageInfo) pageInfo.classList.add('hidden');
+            if (urlEl) urlEl.textContent = '';
+
+            const tasks = window.completedTasks || [];
+            const task = tasks.find(t => t.id === taskId);
+
+            if (!task) {
+                showEmptyPreview();
+                return;
+            }
+
+            // For single page tasks, show content directly
+            if (task.mode === 'single') {
+                if (fmt) fmt.textContent = (task.format || '').toUpperCase();
+                await renderSinglePage(task);
+                return;
+            }
+
+            // For sitemap tasks, load full task details from server
+            await loadSitemapPages(taskId);
+        }
+
+        // Load sitemap pages from server
+        async function loadSitemapPages(taskId) {
+            const container = document.getElementById('subpage-selector-container');
+            const subpageSel = document.getElementById('preview-subpage-select');
+            const code = document.getElementById('preview-code');
+            const fmt = document.getElementById('preview-format');
+            const prevBtn = document.getElementById('preview-prev');
+            const nextBtn = document.getElementById('preview-next');
+            const pageInfo = document.getElementById('preview-page-info');
+            const loading = document.getElementById('preview-loading');
+
+            try {
+                if (loading) loading.classList.remove('hidden');
+                if (code) code.textContent = 'Loading pages...';
+
+                const r = await apiFetch('/api/tasks/' + encodeURIComponent(taskId));
+                if (!r.ok) {
+                    if (code) code.textContent = 'Failed to load task details.';
+                    return;
                 }
-            })();
+
+                const data = await r.json().catch(() => ({}));
+                const task = data.task;
+
+                if (!task || !task.pages || task.pages.length === 0) {
+                    if (code) code.textContent = 'No pages found for this sitemap.';
+                    return;
+                }
+
+                window.currentTaskPages = task.pages;
+                window.currentPageIndex = 0;
+
+                if (fmt) fmt.textContent = (task.format || 'MARKDOWN').toUpperCase();
+
+                // Show subpage selector
+                if (container) container.classList.remove('hidden');
+                if (subpageSel) {
+                    subpageSel.innerHTML = '';
+                    task.pages.forEach((page, index) => {
+                        const opt = document.createElement('option');
+                        opt.value = index;
+                        const title = page.title || extractPageTitle(page.url) || 'Page ' + (index + 1);
+                        const subfolder = page.subfolder ? ` (${page.subfolder})` : '';
+                        opt.textContent = (index + 1) + '. ' + title + subfolder;
+                        subpageSel.appendChild(opt);
+                    });
+                    subpageSel.value = 0;
+                }
+
+                // Show prev/next buttons
+                if (task.pages.length > 1) {
+                    if (prevBtn) prevBtn.classList.remove('hidden');
+                    if (nextBtn) nextBtn.classList.remove('hidden');
+                }
+                if (pageInfo) {
+                    pageInfo.textContent = `1 / ${task.pages.length}`;
+                    pageInfo.classList.remove('hidden');
+                }
+
+                // Render first page
+                await renderCurrentPage();
+
+            } catch (e) {
+                console.error('Failed to load sitemap pages:', e);
+                if (code) code.textContent = 'Error loading pages: ' + e.message;
+            } finally {
+                if (loading) loading.classList.add('hidden');
+            }
+        }
+
+        // Extract page title from URL path
+        function extractPageTitle(url) {
+            if (!url) return '';
+            try {
+                const u = new URL(url);
+                const path = u.pathname.replace(/^\/|\/$/g, '');
+                const segments = path.split('/').filter(Boolean);
+                if (segments.length === 0) return u.hostname;
+                const last = segments[segments.length - 1];
+                return last.replace(/-/g, ' ').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+            } catch (e) {
+                return url.substring(0, 50);
+            }
+        }
+
+        // Handle subpage selection
+        async function onSubpageSelect() {
+            const subpageSel = document.getElementById('preview-subpage-select');
+            const pageInfo = document.getElementById('preview-page-info');
+
+            if (!subpageSel) return;
+
+            window.currentPageIndex = parseInt(subpageSel.value, 10) || 0;
+            const pages = window.currentTaskPages;
+
+            if (pageInfo && pages.length > 0) {
+                pageInfo.textContent = `${window.currentPageIndex + 1} / ${pages.length}`;
+            }
+
+            await renderCurrentPage();
+        }
+
+        // Navigate to previous page
+        async function prevPage() {
+            const pages = window.currentTaskPages;
+            if (pages.length === 0) return;
+
+            window.currentPageIndex = (window.currentPageIndex - 1 + pages.length) % pages.length;
+            updateSubpageSelector();
+            await renderCurrentPage();
+        }
+
+        // Navigate to next page
+        async function nextPage() {
+            const pages = window.currentTaskPages;
+            if (pages.length === 0) return;
+
+            window.currentPageIndex = (window.currentPageIndex + 1) % pages.length;
+            updateSubpageSelector();
+            await renderCurrentPage();
+        }
+
+        // Update subpage selector value
+        function updateSubpageSelector() {
+            const subpageSel = document.getElementById('preview-subpage-select');
+            const pageInfo = document.getElementById('preview-page-info');
+            if (subpageSel) {
+                subpageSel.value = window.currentPageIndex;
+            }
+            const pages = window.currentTaskPages;
+            if (pageInfo && pages.length > 0) {
+                pageInfo.textContent = `${window.currentPageIndex + 1} / ${pages.length}`;
+            }
+        }
+
+        // Render single page content
+        async function renderSinglePage(task) {
+            const code = document.getElementById('preview-code');
+            const urlEl = document.getElementById('preview-url');
+            const prevBtn = document.getElementById('preview-prev');
+            const nextBtn = document.getElementById('preview-next');
+            const pageInfo = document.getElementById('preview-page-info');
+            const loading = document.getElementById('preview-loading');
+
+            try {
+                if (loading) loading.classList.remove('hidden');
+                if (code) code.textContent = 'Loading...';
+
+                let content = '';
+
+                // Try to get content from different sources
+                if (task.content) {
+                    content = task.content;
+                } else if (task.file_id) {
+                    const r = await apiFetch('/api/page_content/' + task.file_id);
+                    if (r.ok) {
+                        content = await r.text();
+                    }
+                } else if (task.saved_path) {
+                    const r = await apiFetch('/api/raw_file?path=' + encodeURIComponent(task.saved_path));
+                    if (r.ok) {
+                        content = await r.text();
+                    }
+                }
+
+                if (content) {
+                    if (code) code.textContent = content;
+                    task.content = content; // Cache it
+                } else {
+                    if (code) code.textContent = 'No content available.';
+                }
+
+                if (urlEl) urlEl.textContent = task.url || '';
+                if (prevBtn) prevBtn.classList.add('hidden');
+                if (nextBtn) nextBtn.classList.add('hidden');
+                if (pageInfo) pageInfo.classList.add('hidden');
+
+            } catch (e) {
+                console.error('Failed to render single page:', e);
+                if (code) code.textContent = 'Error: ' + e.message;
+            } finally {
+                if (loading) loading.classList.add('hidden');
+            }
+        }
+
+        // Render current page (for sitemap)
+        async function renderCurrentPage() {
+            const pages = window.currentTaskPages;
+            const code = document.getElementById('preview-code');
+            const urlEl = document.getElementById('preview-url');
+            const loading = document.getElementById('preview-loading');
+
+            if (pages.length === 0 || window.currentPageIndex < 0 || window.currentPageIndex >= pages.length) {
+                if (code) code.textContent = 'No page selected.';
+                return;
+            }
+
+            const page = pages[window.currentPageIndex];
+
+            try {
+                if (loading) loading.classList.remove('hidden');
+                if (code) code.textContent = 'Loading...';
+
+                let content = '';
+
+                // Try to get content from different sources
+                if (page.content) {
+                    content = page.content;
+                } else if (page.file_id) {
+                    const r = await apiFetch('/api/page_content/' + page.file_id);
+                    if (r.ok) {
+                        content = await r.text();
+                    }
+                } else if (page.saved_path) {
+                    const r = await apiFetch('/api/raw_file?path=' + encodeURIComponent(page.saved_path));
+                    if (r.ok) {
+                        content = await r.text();
+                    }
+                }
+
+                if (content) {
+                    if (code) code.textContent = content;
+                    page.content = content; // Cache it
+                } else if (page.error) {
+                    if (code) code.textContent = `Error: ${page.error}`;
+                } else {
+                    if (code) code.textContent = 'No content available for this page.';
+                }
+
+                if (urlEl) urlEl.textContent = page.url || '';
+
+            } catch (e) {
+                console.error('Failed to render page:', e);
+                if (code) code.textContent = 'Error: ' + e.message;
+            } finally {
+                if (loading) loading.classList.add('hidden');
+            }
+        }
+
+        // Show empty preview state
+        function showEmptyPreview() {
+            const code = document.getElementById('preview-code');
+            const fmt = document.getElementById('preview-format');
+            const urlEl = document.getElementById('preview-url');
+            if (code) code.textContent = 'No task selected. Select a task from the dropdown above.';
+            if (fmt) fmt.textContent = '';
+            if (urlEl) urlEl.textContent = '';
+        }
+
+        // Legacy renderPreview for compatibility
+        function renderPreview() {
+            onTaskSelect();
         }
 
         function selectPreview(id) {
-            // ensure latest tasks are in the select, then choose the id
             initPreview();
             const sel = document.getElementById('preview-task-select');
             if (!sel) return;
-            // try to set the value to the provided id
             const opt = Array.from(sel.options).find(o => o.value === id);
             if (opt) {
                 sel.value = id;
-                renderPreview();
+                onTaskSelect();
                 navigateTo('preview');
             } else {
-                // fallback: open preview view and show first
                 navigateTo('preview');
             }
         }
@@ -1614,69 +1448,50 @@
             const code = document.getElementById('preview-code');
             if (!code) return;
             try {
-                const sel = document.getElementById('preview-task-select');
-                const id = sel ? sel.value : null;
-                const tasks = window.completedTasks || [];
-                const task = tasks.find(t => t.id === id) || tasks[0] || null;
+                // For sitemap pages, copy currently displayed page
+                const pages = window.currentTaskPages;
+                const currentIndex = window.currentPageIndex;
 
-                let toCopy = '';
+                if (pages && pages.length > 0 && currentIndex >= 0 && currentIndex < pages.length) {
+                    const page = pages[currentIndex];
+                    let content = page.content;
 
-                if (task && task.saved_path) {
-                    // single page: fetch raw file from backend
-                    try {
-                        const r = await authFetch('/api/raw_file?path=' + encodeURIComponent(task.saved_path));
-                        toCopy = r.ok ? await r.text() : code.textContent;
-                    } catch (e) {
-                        toCopy = code.textContent;
+                    // If not cached, fetch it
+                    if (!content) {
+                        try {
+                            if (page.file_id) {
+                                const r = await apiFetch('/api/page_content/' + page.file_id);
+                                if (r.ok) content = await r.text();
+                            } else if (page.saved_path) {
+                                const r = await apiFetch('/api/raw_file?path=' + encodeURIComponent(page.saved_path));
+                                if (r.ok) content = await r.text();
+                            }
+                        } catch (e) {}
                     }
-                } else if (task && task.pages && task.pages.length === 1 && task.pages[0].file_id) {
-                    // single page: fetch from MongoDB GridFS
-                    try {
-                        const r = await authFetch('/api/page_content/' + task.pages[0].file_id);
-                        toCopy = r.ok ? await r.text() : code.textContent;
-                    } catch (e) {
-                        toCopy = code.textContent;
+
+                    if (content) {
+                        const header = `URL: ${page.url || ''}${page.subfolder ? ` (${page.subfolder})` : ''}\n\n`;
+                        await navigator.clipboard.writeText(header + content);
+                        showCopySuccess();
+                        return;
                     }
-                } else if (task && Array.isArray(task.pages)) {
-                    // sitemap: try MongoDB GridFS first, then local files
-                    const parts = [];
-                    for (const p of task.pages) {
-                        let partContent = '';
-                        if (p && p.file_id) {
-                            try {
-                                const r = await authFetch('/api/page_content/' + p.file_id);
-                                if (r.ok) {
-                                    partContent = await r.text();
-                                    parts.push('URL: ' + (p.url || '') + (p.subfolder ? ' [' + p.subfolder + ']' : '') + '\n\n' + partContent);
-                                    continue;
-                                }
-                            } catch (e) {}
-                        }
-                        if (p && p.saved_path) {
-                            try {
-                                const r = await authFetch('/api/raw_file?path=' + encodeURIComponent(p.saved_path));
-                                if (r.ok) {
-                                    const txt = await r.text();
-                                    parts.push('URL: ' + (p.url || '') + '\n\n' + txt);
-                                    continue;
-                                }
-                            } catch (e) {}
-                        }
-                        parts.push('URL: ' + (p.url || '') + '\n\n' + (p.content || ''));
-                    }
-                    toCopy = parts.join('\n\n---\n\n');
-                } else {
-                    toCopy = code.textContent;
                 }
 
-                await navigator.clipboard.writeText(toCopy);
-                const btn = document.getElementById('preview-copy');
-                if (btn) {
-                    btn.innerHTML = '<svg class="iconify w-5 h-5" data-icon="mdi:check"></svg>';
-                    setTimeout(() => { if (btn) btn.innerHTML = '<svg class="iconify w-5 h-5" data-icon="mdi:content-copy"></svg>'; }, 1200);
-                }
+                // For single pages or fallback, copy displayed content
+                await navigator.clipboard.writeText(code.textContent);
+                showCopySuccess();
             } catch (e) {
                 console.warn('copy failed', e);
+            }
+        }
+
+        function showCopySuccess() {
+            const btn = document.getElementById('preview-copy');
+            if (btn) {
+                btn.innerHTML = '<svg class="iconify w-5 h-5" data-icon="mdi:check"></svg>';
+                setTimeout(() => {
+                    if (btn) btn.innerHTML = '<svg class="iconify w-5 h-5" data-icon="mdi:content-copy"></svg>';
+                }, 1200);
             }
         }
 

@@ -6,16 +6,6 @@ const fs = require('fs');
 const path = require('path');
 const { pipeline } = require('stream/promises');
 const db = require('./db');
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
-
-// Auth configuration
-const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(64).toString('hex');
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
-const SALT_ROUNDS = 12;
-
-// Allowed school email domains
-const ALLOWED_EMAIL_DOMAINS = ['connect.polyu.hk', 'polyu.edu.hk'];
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -436,8 +426,8 @@ app.get('/health', async (req, res) => {
   res.json({ status: 'ok', mongodb: mongoOk ? 'connected' : 'disconnected' });
 });
 
-// Crawl API — requires auth
-app.post('/api/crawl', requireAuth, async (req, res) => {
+// Crawl API
+app.post('/api/crawl', async (req, res) => {
   const {
     mode,
     url,
@@ -702,8 +692,8 @@ app.post('/api/crawl', requireAuth, async (req, res) => {
   }
 });
 
-// List all tasks (from MongoDB) — requires auth
-app.get('/api/tasks', requireAuth, async (req, res) => {
+// List all tasks (from MongoDB)
+app.get('/api/tasks', async (req, res) => {
   try {
     const tasks = await db.getAllTasks();
     res.json({ success: true, tasks });
@@ -713,8 +703,8 @@ app.get('/api/tasks', requireAuth, async (req, res) => {
   }
 });
 
-// Get single task details — requires auth
-app.get('/api/tasks/:taskId', requireAuth, async (req, res) => {
+// Get single task details
+app.get('/api/tasks/:taskId', async (req, res) => {
   try {
     const task = await db.getTask(req.params.taskId);
     if (!task) return errorResponse(res, 'Task not found', 404);
@@ -725,8 +715,8 @@ app.get('/api/tasks/:taskId', requireAuth, async (req, res) => {
   }
 });
 
-// Get page content (from GridFS) — requires auth
-app.get('/api/page_content/:fileId', requireAuth, async (req, res) => {
+// Get page content (from GridFS)
+app.get('/api/page_content/:fileId', async (req, res) => {
   try {
     const result = await db.getFileContent(req.params.fileId);
     if (!result) return errorResponse(res, 'Content not found', 404);
@@ -738,8 +728,8 @@ app.get('/api/page_content/:fileId', requireAuth, async (req, res) => {
   }
 });
 
-// Legacy: serve raw data files from disk (backward compatible) — requires auth
-app.get('/api/raw_file', requireAuth, (req, res) => {
+// Legacy: serve raw data files from disk (backward compatible)
+app.get('/api/raw_file', (req, res) => {
   const filePath = req.query.path;
   if (!filePath) return errorResponse(res, 'path query parameter is required');
   try {
@@ -762,7 +752,7 @@ app.get('/api/raw_file', requireAuth, (req, res) => {
  * Priority: GridFS (file_id) > local disk (path)
  * Sets Content-Disposition header so browser prompts to save as file.
  */
-app.get('/api/download', requireAuth, async (req, res) => {
+app.get('/api/download', async (req, res) => {
   const { file_id, path: filePath, url, format } = req.query;
 
   try {
@@ -808,7 +798,7 @@ app.get('/api/download', requireAuth, async (req, res) => {
  * Download all pages from a sitemap task as a single combined file.
  * Each page is separated by a markdown horizontal rule and its URL.
  */
-app.get('/api/download_sitemap', requireAuth, async (req, res) => {
+app.get('/api/download_sitemap', async (req, res) => {
   const { id } = req.query;
   if (!id) return errorResponse(res, 'id is required.', 400);
 
@@ -852,169 +842,6 @@ app.get('/api/download_sitemap', requireAuth, async (req, res) => {
     console.error('Sitemap download error:', e.message);
     return errorResponse(res, `Download failed: ${e.message}`, 500);
   }
-});
-
-// ----------------- Auth Middleware -----------------
-
-/**
- * Middleware: require a valid JWT in Authorization: Bearer <token> header.
- * Returns 401 if missing or invalid.
- */
-function requireAuth(req, res, next) {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
-  if (!token) {
-    return res.status(401).json({ success: false, error: 'Authentication required.' });
-  }
-  try {
-    const payload = jwt.verify(token, JWT_SECRET);
-    req.user = payload; // { email, firstName, lastName, iat, exp }
-    next();
-  } catch (e) {
-    if (e.name === 'TokenExpiredError') {
-      return res.status(401).json({ success: false, error: 'Session expired. Please log in again.' });
-    }
-    return res.status(401).json({ success: false, error: 'Invalid token.' });
-  }
-}
-
-/**
- * Middleware: optional auth — sets req.user if token present and valid, else null.
- */
-function optionalAuth(req, res, next) {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
-  if (token) {
-    try {
-      req.user = jwt.verify(token, JWT_SECRET);
-    } catch (e) {
-      req.user = null;
-    }
-  } else {
-    req.user = null;
-  }
-  next();
-}
-
-// ----------------- Auth Routes -----------------
-
-/**
- * POST /api/auth/register
- * Body: { firstName, lastName, email, password }
- */
-app.post('/api/auth/register', async (req, res) => {
-  const { firstName, lastName, email, password } = req.body || {};
-
-  if (!firstName || !lastName || !email || !password) {
-    return errorResponse(res, 'All fields are required.', 400);
-  }
-  if (typeof firstName !== 'string' || typeof lastName !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
-    return errorResponse(res, 'Invalid field types.', 400);
-  }
-
-  const emailTrimmed = email.toLowerCase().trim();
-
-  // Check email domain
-  const domain = emailTrimmed.split('@')[1];
-  if (!domain || !ALLOWED_EMAIL_DOMAINS.includes(domain)) {
-    return errorResponse(res, `Only @connect.polyu.hk or @polyu.edu.hk email addresses are allowed.`, 400);
-  }
-
-  // Password strength
-  if (password.length < 8) {
-    return errorResponse(res, 'Password must be at least 8 characters.', 400);
-  }
-
-  // Check existing user
-  const existing = await db.getUserByEmail(emailTrimmed);
-  if (existing) {
-    return errorResponse(res, 'An account with this email already exists.', 409);
-  }
-
-  // Hash password and create user
-  const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-  try {
-    await db.createUser({
-      email: emailTrimmed,
-      passwordHash,
-      firstName: firstName.trim(),
-      lastName: lastName.trim(),
-    });
-  } catch (e) {
-    if (e.code === 11000) {
-      return errorResponse(res, 'An account with this email already exists.', 409);
-    }
-    console.error('createUser error:', e);
-    return errorResponse(res, 'Failed to create account. Please try again.', 500);
-  }
-
-  // Issue JWT
-  const token = jwt.sign(
-    { email: emailTrimmed, firstName: firstName.trim(), lastName: lastName.trim() },
-    JWT_SECRET,
-    { expiresIn: JWT_EXPIRES_IN }
-  );
-
-  return res.status(201).json({
-    success: true,
-    token,
-    user: { email: emailTrimmed, firstName: firstName.trim(), lastName: lastName.trim() },
-  });
-});
-
-/**
- * POST /api/auth/login
- * Body: { email, password }
- */
-app.post('/api/auth/login', async (req, res) => {
-  const { email, password } = req.body || {};
-
-  if (!email || !password) {
-    return errorResponse(res, 'Email and password are required.', 400);
-  }
-
-  const emailTrimmed = email.toLowerCase().trim();
-  const user = await db.getUserWithPassword(emailTrimmed);
-  if (!user) {
-    // Generic error to avoid user enumeration
-    return errorResponse(res, 'Invalid email or password.', 401);
-  }
-
-  const valid = await bcrypt.compare(password, user.passwordHash);
-  if (!valid) {
-    return errorResponse(res, 'Invalid email or password.', 401);
-  }
-
-  const token = jwt.sign(
-    { email: user.email, firstName: user.firstName, lastName: user.lastName },
-    JWT_SECRET,
-    { expiresIn: JWT_EXPIRES_IN }
-  );
-
-  return res.json({
-    success: true,
-    token,
-    user: { email: user.email, firstName: user.firstName, lastName: user.lastName },
-  });
-});
-
-/**
- * GET /api/auth/me — Get current user profile (requires auth)
- */
-app.get('/api/auth/me', requireAuth, async (req, res) => {
-  const user = await db.getUserByEmail(req.user.email);
-  if (!user) {
-    return res.status(404).json({ success: false, error: 'User not found.' });
-  }
-  return res.json({ success: true, user });
-});
-
-/**
- * POST /api/auth/logout — Client-side action; we just acknowledge.
- * Real logout is handled by client clearing the token.
- */
-app.post('/api/auth/logout', requireAuth, (req, res) => {
-  return res.json({ success: true, message: 'Logged out.' });
 });
 
 // Serve frontend for all other routes (SPA support)
