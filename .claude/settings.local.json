@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/qinyezhang/Documents/advising_platform/**)",
+      "Bash(python:*)",
+      "Bash(source:*)",
+      "Bash(.venv/bin/python:*)",
+      "Bash(.venv/bin/pip install:*)",
+      "Bash(pip install:*)",
+      "Bash(timeout:*)",
+      "Bash(../.venv/bin/python:*)",
+      "Bash(xargs:*)",
+      "Bash(find:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

@@ -1,0 +1,160 @@
+[
+  {
+    "task_id": "polyu_edu_hk_sitemap",
+    "mode": "sitemap",
+    "url": "https://www.polyu.edu.hk/sitemap/",
+    "title": "https://www.polyu.edu.hk/sitemap/",
+    "format": "markdown",
+    "total_urls_found": 2374,
+    "total_crawled": 5,
+    "pages": [
+      {
+        "url": "https://www.polyu.edu.hk/tc/education/faculties-schools-departments",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/polyu_edu_hk_sitemap/Tc/Education/Faculties Schools Departments/70ff2054_https___www.polyu.edu.hk_tc_education_faculties-schools-departments.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://www.polyu.edu.hk/tc/about-polyu/publications",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/polyu_edu_hk_sitemap/Tc/About Polyu/Publications/577ca72d_https___www.polyu.edu.hk_tc_about-polyu_publications.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://www.polyu.edu.hk/tc/media/media-releases",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/polyu_edu_hk_sitemap/Tc/Media/Media Releases/910a5569_https___www.polyu.edu.hk_tc_media_media-releases.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://wwwdev.polyu.edu.hk/cpa/ExpertsDirectory/index.php?lang=tc",
+        "status": "failed"
+      },
+      {
+        "url": "https://www.polyu.edu.hk/tc/about-polyu/management-update",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/polyu_edu_hk_sitemap/Tc/About Polyu/Management Update/b46acee9_https___www.polyu.edu.hk_tc_about-polyu_management-update.markdown",
+        "status": "success"
+      }
+    ],
+    "created_at": "2026-03-24T06:37:50.895Z",
+    "status": "success"
+  },
+  {
+    "task_id": "task_1774325837313_56bcae",
+    "mode": "sitemap",
+    "url": "https://www.polyu.edu.hk/sitemap/",
+    "title": "https://www.polyu.edu.hk/sitemap/",
+    "format": "markdown",
+    "total_urls_found": 633,
+    "total_crawled": 20,
+    "pages": [
+      {
+        "url": "https://fonts.gstatic.com",
+        "status": "failed"
+      },
+      {
+        "url": "https://www.polyu.edu.hk/sitemap/",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/56bcaea1_https___www.polyu.edu.hk_sitemap_.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://www.polyu.edu.hk/tc/sitemap/",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/a04b3dfd_https___www.polyu.edu.hk_tc_sitemap_.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://www.polyu.edu.hk/sc/sitemap/",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/f1a75334_https___www.polyu.edu.hk_sc_sitemap_.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://www.polyu.edu.hk/",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/147fc153_https___www.polyu.edu.hk_.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://www.polyu.edu.hk/study/ug",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/e634fdda_https___www.polyu.edu.hk_study_ug.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://www.polyu.edu.hk/study/pg",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/8be12e8a_https___www.polyu.edu.hk_study_pg.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://www.polyu.edu.hk/hro/careers/",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/4fd7628d_https___www.polyu.edu.hk_hro_careers_.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://wwwdev.polyu.edu.hk/cpa/ExpertsDirectory/index.php",
+        "status": "failed"
+      },
+      {
+        "url": "https://learn.polyu.edu.hk/",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/8fe86d11_https___learn.polyu.edu.hk_.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://my.polyu.edu.hk/",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/a978730d_https___my.polyu.edu.hk_.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://www38.polyu.edu.hk/eStudent/",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/8468bc9e_https___www38.polyu.edu.hk_eStudent_.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://www.lib.polyu.edu.hk/",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/fcc1e028_https___www.lib.polyu.edu.hk_.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://www.polyu.edu.hk/photo-gallery/",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/13619fa2_https___www.polyu.edu.hk_photo-gallery_.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://www.polyu.edu.hk/campus-map",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/29a64809_https___www.polyu.edu.hk_campus-map.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://www40.polyu.edu.hk/hrtd/",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/c06af908_https___www40.polyu.edu.hk_hrtd_.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://www.polyu.edu.hk/its/emc/email",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/ef34bb9c_https___www.polyu.edu.hk_its_emc_email.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://www.polyu.edu.hk/pair/",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/cf25b698_https___www.polyu.edu.hk_pair_.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://www.polyu.edu.hk/sklumt/",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/51765bcc_https___www.polyu.edu.hk_sklumt_.markdown",
+        "status": "success"
+      },
+      {
+        "url": "https://www.polyu.edu.hk/cnercsteel/",
+        "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325837313_56bcae/08f3536d_https___www.polyu.edu.hk_cnercsteel_.markdown",
+        "status": "success"
+      }
+    ],
+    "created_at": "2026-03-24T04:22:02.861Z",
+    "status": "success"
+  },
+  {
+    "task_id": "task_1774325130698_c984d0",
+    "mode": "single",
+    "url": "https://example.com",
+    "title": "https://example.com",
+    "format": "markdown",
+    "saved_path": "/Users/qinyezhang/Documents/advising_platform/crawl_management/data/task_1774325130698_c984d0/c984d06a_https___example.com.markdown",
+    "created_at": "2026-03-24T04:05:31.274Z",
+    "status": "success"
+  }
+]

@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>PolyU Data Crawler - Firecrawl Integration</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/3/3.1.1/iconify.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Smooth Fade Transition for View Switching */
+        .fade-in {
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Custom Radio Button for Dashboard */
+        input[type="radio"]:checked+span {
+            color: #059669;
+        }
+
+        input[type="radio"]:checked+span+div {
+            width: 100%;
+            background-color: #059669;
+        }
+
+        /* --- Updated Styles for Crawler Settings --- */
+
+        /* The Variable Icon Block ({number} + Pencil) */
+        .var-block {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding-left: 0.75rem;
+            padding-right: 0.75rem;
+            height: 42px;
+            background-color: #f8fafc;
+            /* slate-50 */
+            border: 1px solid #e6eef6;
+            /* slate-200-ish */
+            border-radius: 0.5rem;
+            color: #94a3b8;
+            /* slate-400 */
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+            cursor: pointer;
+            flex-shrink: 0;
+            min-width: 80px;
+        }
+
+        /* Slightly larger font for settings body to improve balance */
+        .settings-body {
+            font-size: 1.05rem;
+            /* ~16.9px */
+            line-height: 1.6;
+        }
+
+        .var-block:hover {
+            border-color: #cbd5e1;
+            background-color: #ffffff;
+        }
+
+        /* API Modal header: use flex to center title and avoid overlap with close button */
+        .api-modal-header {
+            padding: 0;
+            height: 56px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* centers title */
+            background-color: #ffffff;
+            border-bottom: none;
+        }
+
+        /* Title as a single centered line (no absolute positioning) */
+        .api-modal-title {
+            position: static;
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #0f172a;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Close button: keep absolute on the right, ensure visible color and proper vertical centering */
+        .api-modal-header>button {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #475569;
+            /* slate-600 for icon */
+            background: transparent;
+            border: none;
+            padding: 6px;
+        }
+
+        .api-modal-header>button svg {
+            color: currentColor;
+        }
+
+        /* The Input Field with Border */
+        .replica-input {
+            width: 100%;
+            height: 42px;
+            background-color: #ffffff;
+            /* white background */
+            border: 1px solid #e6eef6;
+            /* explicit black border requested */
+            border-radius: 0.5rem;
+            padding-left: 1rem;
+            padding-right: 1rem;
+            font-size: 0.875rem;
+            color: #0f172a;
+            /* slate-800 */
+            transition: background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.08s ease;
+        }
+
+
+
+        .replica-input:focus {
+            outline: none;
+            box-shadow: none;
+            /* remove blue outer ring */
+            background-color: #ffffff;
+            border-color: #10b981;
+            /* green on focus */
+        }
+
+        /* Labels */
+        .replica-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: #334155;
+            /* slate-700 */
+            margin-bottom: 0.5rem;
+        }
+
+        /* Helper Text (matching "Removes headers..." style) */
+        .helper-text {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            /* slate-400 */
+            font-weight: 500;
+            margin-top: 0.375rem;
+        }
+
+        /* Toggle Buttons (Card Style) */
+        .toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1 1 0;
+            height: 42px;
+            border-radius: 0.5rem;
+            border: 1px solid #e6eef6;
+            /* slate-200 */
+            background-color: #f1f5f9;
+            /* slate-100 */
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #334155;
+            /* slate-700 */
+            transition: all 0.12s ease;
+            cursor: pointer;
+            user-select: none;
+            padding: 0 0.75rem;
+            box-sizing: border-box;
+        }
+
+        /* Active State (Green Border) */
+        .toggle-active {
+            border-color: #10b981;
+            /* emerald-500 */
+            background-color: #ffffff;
+            color: #065f46;
+            /* emerald-700-ish */
+            box-shadow: 0 1px 2px rgba(16, 185, 129, 0.12);
+            z-index: 10;
+        }
+
+        /* Inactive State (Light Gray Card) - keeps subtle look */
+        .toggle-inactive {
+            border-color: #e6eef6;
+            /* slate-200 */
+            background-color: #ffffff;
+            /* inactive should be white per request */
+            color: #64748b;
+            /* slate-600 */
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        polyu: { red: '#A02337', dark: '#8E1B2C' },
+                        brand: { 50: '#F0FDF4', 100: '#DCFCE7', 500: '#10B981', 600: '#059669', 700: '#047857', 900: '#064E3B' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-slate-50 h-screen flex overflow-hidden text-slate-800">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-white border-r border-slate-200 flex flex-col z-20 hidden md:flex">
+        <div class="h-16 flex items-center px-6 border-b border-slate-100 cursor-pointer"
+            onclick="navigateTo('dashboard')">
+            <div class="w-8 h-8 rounded bg-polyu-red flex items-center justify-center text-white mr-3">
+                <svg class="iconify w-5 h-5" data-icon="heroicons:academic-cap-solid"> </svg>
+            </div>
+            <div>
+                <h1 class="font-bold text-slate-800 tracking-tight">PolyU Crawler</h1>
+                <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wider">Research Data Tool</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto py-6 px-3 space-y-1">
+            <a href="#" onclick="navigateTo('dashboard')" id="nav-dashboard"
+                class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg bg-brand-50 text-brand-900 font-medium group transition-colors">
+                <svg class="iconify w-5 h-5" data-icon="heroicons:squares-2x2"> </svg>
+                Dashboard
+            </a>
+            <a href="#" onclick="navigateTo('preview')" id="nav-preview"
+                class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium transition-colors group">
+                <svg class="iconify w-5 h-5 text-slate-400 group-hover:text-slate-600" data-icon="heroicons:eye"> </svg>
+                Data Preview
+            </a>
+
+            <div class="pt-4 mt-4 border-t border-slate-100 px-3">
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Configuration</p>
+                <!-- Links to Settings View -->
+                <button onclick="navigateTo('settings')" id="nav-settings"
+                    class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 transition-colors group text-left">
+                    <svg class="iconify w-5 h-5 text-slate-400 group-hover:text-slate-600"
+                        data-icon="heroicons:adjustments-horizontal"> </svg>
+                    Crawler Settings
+                </button>
+
+                <!-- Triggers API Modal -->
+                <button onclick="openApiModal()"
+                    class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 transition-colors group text-left">
+                    <svg class="iconify w-5 h-5 text-slate-400 group-hover:text-slate-600" data-icon="heroicons:key">
+                    </svg>
+                    API Settings
+                </button>
+            </div>
+        </nav>
+
+        <!-- Authenticated user section (populated by JS) -->
+        <div id="sidebar-user" class="p-4 border-t border-slate-200">
+            <!-- Logged out state -->
+            <div id="sidebar-logged-out" class="flex flex-col gap-2">
+                <button onclick="navigateTo('login')"
+                    class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-lg transition-colors">
+                    <svg class="iconify w-4 h-4" data-icon="heroicons:arrow-right-on-rectangle"></svg>
+                    Log In
+                </button>
+                <button onclick="navigateTo('register')"
+                    class="w-full flex items-center justify-center gap-2 px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold rounded-lg transition-colors">
+                    Sign Up
+                </button>
+            </div>
+            <!-- Logged in state -->
+            <div id="sidebar-logged-in" class="hidden">
+                <div class="flex items-center gap-3 mb-3">
+                    <div id="user-avatar"
+                        class="w-9 h-9 rounded-full bg-polyu-red flex items-center justify-center text-white font-bold text-sm">
+                        --
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p id="sidebar-user-name" class="text-sm font-semibold text-slate-900 truncate">--</p>
+                        <p id="sidebar-user-email" class="text-xs text-slate-500 truncate">--</p>
+                    </div>
+                </div>
+                <button onclick="handleLogout()"
+                    class="w-full flex items-center justify-center gap-2 px-4 py-2 border border-slate-300 text-slate-600 hover:bg-slate-50 text-sm font-medium rounded-lg transition-colors">
+                    <svg class="iconify w-4 h-4" data-icon="heroicons:arrow-left-on-rectangle"></svg>
+                    Log Out
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== AUTH VIEWS ==================== -->
+
+    <!-- LOGIN VIEW -->
+    <div id="view-login" class="hidden flex-1 flex items-center justify-center p-6 bg-gradient-to-br from-slate-50 to-slate-100">
+        <div class="w-full max-w-md">
+            <!-- Logo -->
+            <div class="text-center mb-8">
+                <div class="w-14 h-14 rounded-xl bg-polyu-red flex items-center justify-center text-white mx-auto mb-4 shadow-lg">
+                    <svg class="iconify w-8 h-8" data-icon="heroicons:academic-cap-solid"></svg>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Welcome back</h1>
+                <p class="text-slate-500 mt-1">Sign in to your account</p>
+            </div>
+
+            <!-- Form Card -->
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">School Email</label>
+                        <input id="login-email" type="email" required autocomplete="email"
+                            class="block w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
+                            placeholder="yourname@connect.polyu.hk">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+                        <div class="relative">
+                            <input id="login-password" type="password" required autocomplete="current-password"
+                                class="block w-full px-4 py-3 pr-12 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
+                                placeholder="••••••••">
+                            <button type="button" onclick="togglePasswordVisibility('login-password', this)"
+                                class="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400 hover:text-slate-600">
+                                <svg class="iconify w-5 h-5" data-icon="heroicons:eye"></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="login-error" class="hidden text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-4 py-3"></div>
+                    <button type="submit" id="login-submit"
+                        class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-base rounded-xl shadow-md transition-all active:scale-[0.98]">
+                        Log In
+                    </button>
+                </form>
+                <div class="mt-6 text-center">
+                    <p class="text-sm text-slate-500">No account?
+                        <button onclick="navigateTo('register')" class="font-semibold text-brand-600 hover:text-brand-700 ml-1">Sign up</button>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- REGISTER VIEW -->
+    <div id="view-register" class="hidden flex-1 flex items-center justify-center p-6 overflow-y-auto bg-gradient-to-br from-slate-50 to-slate-100">
+        <div class="w-full max-w-md py-6">
+            <!-- Logo -->
+            <div class="text-center mb-8">
+                <div class="w-14 h-14 rounded-xl bg-polyu-red flex items-center justify-center text-white mx-auto mb-4 shadow-lg">
+                    <svg class="iconify w-8 h-8" data-icon="heroicons:user-plus-solid"></svg>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Create your account</h1>
+                <p class="text-slate-500 mt-1">Only <strong>@connect.polyu.hk</strong> or <strong>@polyu.edu.hk</strong> emails</p>
+            </div>
+
+            <!-- Form Card -->
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
+                <form id="register-form" onsubmit="handleRegister(event)" class="space-y-5">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">First Name</label>
+                            <input id="reg-firstName" type="text" required autocomplete="given-name"
+                                class="block w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
+                                placeholder="Wing">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Last Name</label>
+                            <input id="reg-lastName" type="text" required autocomplete="family-name"
+                                class="block w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
+                                placeholder="Chan">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">School Email</label>
+                        <input id="reg-email" type="email" required autocomplete="email"
+                            class="block w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
+                            placeholder="yourname@connect.polyu.hk">
+                        <p class="text-xs text-slate-400 mt-1">Use your PolyU student or staff email</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+                        <div class="relative">
+                            <input id="reg-password" type="password" required autocomplete="new-password" minlength="8"
+                                class="block w-full px-4 py-3 pr-12 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
+                                placeholder="At least 8 characters"
+                                oninput="checkPasswordStrength(this.value)">
+                            <button type="button" onclick="togglePasswordVisibility('reg-password', this)"
+                                class="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400 hover:text-slate-600">
+                                <svg class="iconify w-5 h-5" data-icon="heroicons:eye"></svg>
+                            </button>
+                        </div>
+                        <div id="password-strength" class="mt-1.5 hidden">
+                            <div class="flex gap-1 mb-1">
+                                <div id="str-1" class="h-1 flex-1 rounded-full bg-slate-200 transition-colors"></div>
+                                <div id="str-2" class="h-1 flex-1 rounded-full bg-slate-200 transition-colors"></div>
+                                <div id="str-3" class="h-1 flex-1 rounded-full bg-slate-200 transition-colors"></div>
+                                <div id="str-4" class="h-1 flex-1 rounded-full bg-slate-200 transition-colors"></div>
+                            </div>
+                            <p id="str-label" class="text-xs text-slate-400"></p>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Confirm Password</label>
+                        <div class="relative">
+                            <input id="reg-confirm" type="password" required autocomplete="new-password"
+                                class="block w-full px-4 py-3 pr-12 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all"
+                                placeholder="Repeat your password"
+                                oninput="checkPasswordMatch()">
+                            <button type="button" onclick="togglePasswordVisibility('reg-confirm', this)"
+                                class="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400 hover:text-slate-600">
+                                <svg class="iconify w-5 h-5" data-icon="heroicons:eye"></svg>
+                            </button>
+                        </div>
+                        <p id="confirm-error" class="hidden text-xs text-rose-500 mt-1"></p>
+                    </div>
+                    <div id="register-error" class="hidden text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-4 py-3"></div>
+                    <button type="submit" id="register-submit"
+                        class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-base rounded-xl shadow-md transition-all active:scale-[0.98]">
+                        Create Account
+                    </button>
+                </form>
+                <div class="mt-6 text-center">
+                    <p class="text-sm text-slate-500">Already have an account?
+                        <button onclick="navigateTo('login')" class="font-semibold text-brand-600 hover:text-brand-700 ml-1">Log in</button>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative bg-white md:bg-slate-50">
+
+        <!-- API SETTINGS MODAL (Centered) -->
+        <div id="api-modal"
+            class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4 transition-all">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden relative">
+                <div class="relative api-modal-header">
+                    <h3 class="api-modal-title">
+                        <svg class="iconify text-brand-600" data-icon="heroicons:key"></svg>
+                        API Settings
+                    </h3>
+                    <button onclick="document.getElementById('api-modal').classList.add('hidden')"
+                        class="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 p-1.5 rounded-full transition-colors">
+                        <svg class="iconify w-5 h-5" data-icon="heroicons:x-mark"></svg>
+                    </button>
+                </div>
+                <div class="p-6 space-y-6">
+                    <div>
+                        <label
+                            class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 flex justify-between">
+                            Firecrawl API Key
+                            <a href="#" class="text-brand-600 hover:underline normal-case font-normal">Get Key ↗</a>
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg class="iconify text-slate-400" data-icon="heroicons:lock-closed"></svg>
+                            </div>
+                            <input id="firecrawlKeyInput" type="password" value="fc_12345****************"
+                                class="block w-full border border-slate-300 rounded-lg px-4 py-3 pl-10 pr-10 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all font-mono placeholder:text-slate-400 shadow-sm"
+                                placeholder="fc_pk_...">
+                            <div
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer text-slate-400 hover:text-slate-600">
+                                <svg class="iconify w-5 h-5" data-icon="heroicons:eye"></svg>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-2">Required for bypassing complex anti-bot protections.</p>
+                    </div>
+                </div>
+                <div class="bg-slate-50 px-6 py-4 flex justify-end gap-3 border-t border-slate-100">
+                    <button onclick="document.getElementById('api-modal').classList.add('hidden')"
+                        class="px-4 py-2 text-slate-600 text-sm font-bold hover:bg-slate-200 rounded-lg transition-colors">Cancel</button>
+                    <button id="saveApiKeyBtn" onclick="saveApiKey()"
+                        class="px-6 py-2 bg-brand-600 text-white text-sm font-bold rounded-lg hover:bg-brand-700 shadow-md shadow-brand-600/20 transition-colors">Save
+                        Changes</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 1: DASHBOARD (Default) -->
+        <div id="view-dashboard" class="flex-1 overflow-y-auto p-6 md:p-10 fade-in">
+            <div class="max-w-6xl mx-auto space-y-10">
+                <!-- Page Title -->
+                <div>
+                    <h2 class="text-3xl font-bold text-slate-900 tracking-tight">Web Page Extraction</h2>
+                </div>
+
+                <!-- Input Section -->
+                <div class="space-y-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="flex items-center gap-8 border-b border-slate-200 w-full md:w-auto">
+                            <label class="cursor-pointer group pb-3 relative">
+                                <input type="radio" name="crawl_type" value="sitemap" class="hidden" checked>
+                                <span
+                                    class="text-xl font-bold text-slate-400 group-hover:text-slate-600 transition-colors flex items-center gap-2">
+                                    <svg class="iconify w-6 h-6" data-icon="heroicons:map"> </svg> Sitemap Crawl
+                                </span>
+                                <div
+                                    class="absolute bottom-[-1px] left-0 h-[3px] w-0 bg-transparent transition-all duration-300 rounded-t-full">
+                                </div>
+                            </label>
+                            <label class="cursor-pointer group pb-3 relative">
+                                <input type="radio" name="crawl_type" value="single" class="hidden">
+                                <span
+                                    class="text-xl font-bold text-slate-400 group-hover:text-slate-600 transition-colors flex items-center gap-2">
+                                    <svg class="iconify w-6 h-6" data-icon="heroicons:document-text"> </svg> Single Page
+                                </span>
+                                <div
+                                    class="absolute bottom-[-1px] left-0 h-[3px] w-0 bg-transparent transition-all duration-300 rounded-t-full">
+                                </div>
+                            </label>
+
+                            <!-- Advanced Button -> Opens Advanced Options Panel -->
+                            <button onclick="toggleAdvancedPanel()"
+                                id="advanced-toggle-btn"
+                                class="ml-2 flex items-center gap-1.5 text-slate-400 hover:text-brand-600 transition-colors group mb-1 border border-slate-200 hover:border-brand-400 rounded-lg px-3 py-1.5 text-xs font-semibold">
+                                <svg class="iconify w-4 h-4 transition-transform duration-300" id="advanced-chevron"
+                                    data-icon="heroicons:chevron-down-20-solid"> </svg>
+                                Advanced
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Options Panel (collapsed by default) -->
+                    <div id="advanced-panel" class="hidden transition-all duration-300">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-5">
+                            <!-- Hub Expand Row -->
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                                <div class="flex items-center gap-3 sm:min-w-0">
+                                    <div class="flex gap-3">
+                                        <div id="hub-toggle-on" class="toggle-btn toggle-inactive cursor-pointer text-sm py-2 px-4"
+                                            role="radio" aria-checked="false" data-value="on" tabindex="0"
+                                            onclick="toggleHubExpand(this)">On</div>
+                                        <div id="hub-toggle-off" class="toggle-btn toggle-active cursor-pointer text-sm py-2 px-4"
+                                            role="radio" aria-checked="true" data-value="off" tabindex="0"
+                                            onclick="toggleHubExpand(this)">Off</div>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-semibold text-slate-700">Hub Expand</p>
+                                        <p class="text-xs text-slate-400">Collect links from a hub page, then filter by path</p>
+                                    </div>
+                                </div>
+
+                                <!-- Hub Path Filters (visible only when On) -->
+                                <div id="hub-filter-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 sm:ml-6 flex-1">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-500 mb-1">Path must contain <span class="text-rose-400">*</span></label>
+                                        <input id="linkMustInclude" type="text"
+                                            class="replica-input text-sm py-2"
+                                            placeholder="e.g. for-students-who-admitted-from-2022-23">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-500 mb-1">Path must NOT contain</label>
+                                        <input id="linkMustExclude" type="text"
+                                            class="replica-input text-sm py-2"
+                                            placeholder="e.g. for-students-admitted-in-2021-22-or-before">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Divider -->
+                            <div class="border-t border-slate-200"></div>
+
+                            <!-- Max Pages -->
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="var-block py-2 px-3">
+                                        <span class="text-xs font-mono font-medium">{number}</span>
+                                        <svg class="iconify w-3 h-3 inline" data-icon="heroicons:pencil"></svg>
+                                    </div>
+                                    <input id="maxPagesInput" type="number" min="1" max="200"
+                                        class="replica-input text-sm py-2 w-24 text-center"
+                                        value="50" placeholder="50">
+                                </div>
+                                <p class="text-xs text-slate-400">Maximum pages to crawl (default: 50)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="flex-1 relative group">
+
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <svg class="iconify text-slate-400 group-focus-within:text-brand-500 w-6 h-6 transition-colors"
+                                    data-icon="heroicons:link"> </svg>
+                            </div>
+                            <input id="targetUrl" type="text"
+                                class="block w-full pl-14 pr-4 py-4 bg-white border border-slate-300 rounded-xl shadow-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-base placeholder:text-slate-400 transition-all hover:border-brand-400"
+                                placeholder="Enter target URL (e.g. https://example.com/sitemap)">
+                        </div>
+                        <div class="w-full md:w-64 relative group">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <svg class="iconify text-slate-400 group-focus-within:text-brand-500 w-5 h-5 transition-colors"
+                                    data-icon="heroicons:code-bracket"> </svg>
+                            </div>
+                            <select id="formatSelect"
+                                class="block w-full pl-12 pr-10 py-4 bg-white border border-slate-300 rounded-xl shadow-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-base appearance-none cursor-pointer transition-all hover:border-brand-400">
+                                <option value="markdown">Markdown</option>
+                                <option value="json">JSON Structured</option>
+                                <option value="raw_html">Raw HTML</option>
+                            </select>
+                            <div
+                                class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-slate-400">
+                                <svg class="iconify w-4 h-4" data-icon="heroicons:chevron-down-20-solid"></svg>
+                            </div>
+                        </div>
+                        <button id="startCrawlBtn"
+                            class="w-full md:w-auto bg-brand-600 hover:bg-brand-700 text-white font-bold text-lg py-4 px-10 rounded-xl shadow-md shadow-brand-600/20 flex items-center justify-center gap-2 transition-all active:scale-95 whitespace-nowrap">
+                            <svg class="iconify w-6 h-6" data-icon="heroicons:play"> </svg> Start Crawl
+                        </button>
+                    </div>
+                    <div id="crawlMessage" class="message mt-3" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- Task Table Placeholder -->
+            <div id="taskTable"
+                class="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center text-slate-400">
+                <svg class="iconify w-12 h-12 mx-auto mb-4 text-slate-300"
+                    data-icon="heroicons:clipboard-document-list"></svg>
+                <p class="mb-4 font-medium text-lg">No tasks running</p>
+                <div class="inline-block px-4 py-2 bg-slate-50 rounded text-sm border border-slate-200">Start a
+                    crawl to see results here</div>
+            </div>
+        </div>
+        </div>
+
+        <!-- VIEW: DATA PREVIEW -->
+        <div id="view-preview" class="hidden flex-1 overflow-y-auto p-6 md:p-10 fade-in bg-slate-50">
+            <div class="max-w-6xl mx-auto space-y-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Data Preview</h2>
+                    <p class="text-slate-500 mt-2 text-base">Select a finished task to preview its scraped output.</p>
+                </div>
+
+                <!-- Task selector -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Completed Tasks</label>
+                    <select id="preview-task-select"
+                        class="block w-full pl-4 pr-10 py-3 bg-white border border-slate-300 rounded-md text-base appearance-none cursor-pointer transition-all"
+                        onchange="renderPreview()">
+                        <!-- options populated by JS -->
+                    </select>
+                </div>
+
+                <!-- Output section -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-semibold text-slate-600">输出变量</h3>
+                    </div>
+
+                    <div class="relative">
+                        <div
+                            class="flex items-center justify-between bg-slate-100 border border-slate-200 rounded-t-md px-4 py-2">
+                            <div id="preview-format" class="text-xs font-medium text-slate-600">format</div>
+                            <button id="preview-copy" class="text-slate-600 hover:text-slate-800"
+                                onclick="copyPreview()" title="Copy output">
+                                <svg class="iconify w-5 h-5" data-icon="mdi:content-copy"></svg>
+                            </button>
+                        </div>
+
+                        <pre id="preview-code"
+                            class="whitespace-pre-wrap overflow-auto p-4 text-sm font-mono bg-white border border-t-0 border-slate-200 rounded-b-md"
+                            style="max-height:420px;"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: CRAWLER SETTINGS (REPLICA DESIGN v2) -->
+        <div id="view-settings" class="hidden flex-1 overflow-y-auto p-6 md:p-12 fade-in bg-slate-50">
+            <div class="max-w-3xl mx-auto pb-20">
+
+                <!-- Page Header -->
+                <div class="flex items-start gap-4 mb-10">
+                    <button onclick="navigateTo('dashboard')"
+                        class="group mt-1 -ml-3 p-2 rounded-full hover:bg-slate-100 transition-colors">
+                        <svg class="iconify w-6 h-6 text-slate-400 group-hover:text-slate-600"
+                            data-icon="heroicons:arrow-left"></svg>
+                    </button>
+                    <div>
+                        <h2 class="text-3xl font-bold text-slate-900 tracking-tight mb-2">Crawler Configuration</h2>
+                        <p class="text-slate-500 mt-2 text-lg">Customize scope and extraction rules.</p>
+                    </div>
+                </div>
+
+                <!-- SETTINGS FORM (Modified based on instructions) -->
+                <div class="space-y-10 settings-body">
+
+                    <!-- 1. Crawl Subpages (No {x}, Green highlighted cards) -->
+                    <div>
+                        <label class="replica-label">Crawl Subpages</label>
+                        <div class="flex gap-4">
+                            <div id="toggle-true" class="toggle-btn toggle-inactive" role="radio" aria-checked="false"
+                                data-value="true" tabindex="0" onclick="toggleBtn(this)">True</div>
+                            <div id="toggle-false" class="toggle-btn toggle-inactive" role="radio" aria-checked="false"
+                                data-value="false" tabindex="0" onclick="toggleBtn(this)">False</div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Link Path Must NOT Include (Exclude) -->
+                    <div>
+                        <label class="replica-label">Link Path Must NOT Contain</label>
+                        <div class="relative">
+                            <input id="settings-linkMustExclude" type="text" class="replica-input"
+                                placeholder="e.g. for-students-admitted-in-2021-22-or-before"
+                                oninput="localStorage.setItem('crawl_linkMustExclude', this.value)">
+                        </div>
+                        <p class="helper-text">Crawl will skip any link whose pathname contains this string</p>
+                    </div>
+
+                    <!-- 3. Link Path Must Include (Include) -->
+                    <div>
+                        <label class="replica-label">Link Path Must Contain</label>
+                        <div class="relative">
+                            <input id="settings-linkMustInclude" type="text" class="replica-input"
+                                placeholder="e.g. for-students-who-admitted-from-2022-23"
+                                oninput="localStorage.setItem('crawl_linkMustInclude', this.value)">
+                        </div>
+                        <p class="helper-text">Only crawl links whose pathname contains this string</p>
+                    </div>
+
+                    <!-- 4. Max Depth & Max Page Limit ({number} + centered text) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <label class="replica-label">Max Depth</label>
+                            <div class="flex gap-3">
+                                <div class="var-block">
+                                    <span class="text-xs font-mono font-medium">{number}</span>
+                                    <svg class="iconify w-3 h-3" data-icon="heroicons:pencil"></svg>
+                                </div>
+                                <input type="number" class="replica-input text-center" value="5">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="replica-label">Max Page Limit</label>
+                            <div class="flex gap-3">
+                                <div class="var-block">
+                                    <span class="text-xs font-mono font-medium">{number}</span>
+                                    <svg class="iconify w-3 h-3" data-icon="heroicons:pencil"></svg>
+                                </div>
+                                <input type="number" id="settings-maxPages" class="replica-input text-center" value="50">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Extract Main Content Only (Same style as Crawl Subpages) -->
+                    <div>
+                        <label class="replica-label">Extract Main Content Only</label>
+                        <div class="flex gap-4">
+                            <button class="toggle-btn toggle-active" onclick="toggleBtn(this)">True</button>
+                            <button class="toggle-btn toggle-inactive" onclick="toggleBtn(this)">False</button>
+                        </div>
+                        <p class="helper-text">Removes headers, navs, and footers.</p>
+                    </div>
+
+                </div>
+
+                <!-- Footer Action -->
+                <div
+                    class="fixed bottom-0 right-0 left-0 md:left-64 bg-white/90 backdrop-blur-md border-t border-slate-200 p-6 flex justify-end gap-4 z-40">
+                    <button onclick="navigateTo('dashboard')"
+                        class="px-8 py-2.5 text-slate-600 font-bold hover:bg-slate-100 rounded-lg transition-colors">Cancel</button>
+                    <button onclick="saveSettingsAndReturn()"
+                        class="px-8 py-2.5 bg-emerald-600 text-white font-bold rounded-lg hover:bg-emerald-700 shadow-md transition-colors">Save</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const startCrawlBtn = document.getElementById('startCrawlBtn');
+        const targetUrlEl = document.getElementById('targetUrl');
+        const formatEl = document.getElementById('formatSelect');
+        const crawlMessageEl = document.getElementById('crawlMessage');
+
+        function getSelectedMode() {
+            const r = document.querySelector('input[name="crawl_type"]:checked');
+            return r ? (r.value || 'sitemap') : 'sitemap';
+        }
+
+        // dashboard task list (running/completed)
+        let dashboardTasks = [];
+
+        function showMessage(text, type = 'error') {
+            if (!crawlMessageEl) {
+                // fallback when the element is missing
+                console.warn('crawlMessage element not found, falling back to alert');
+                try { alert(text); } catch (e) { /* ignore */ }
+                return;
+            }
+            crawlMessageEl.style.display = 'block';
+            crawlMessageEl.textContent = text;
+            crawlMessageEl.className = 'message ' + type;
+        }
+
+        function renderTaskTable() {
+            const container = document.getElementById('taskTable');
+            if (!container) return;
+
+            if (!dashboardTasks.length) {
+                container.innerHTML = `
+                    <svg class="iconify w-12 h-12 mx-auto mb-4 text-slate-300" data-icon="heroicons:clipboard-document-list"></svg>
+                    <p class="mb-4 font-medium text-lg">No tasks running</p>
+                    <div class="inline-block px-4 py-2 bg-slate-50 rounded text-sm border border-slate-200">Start a crawl to see results here</div>
+                `;
+                return;
+            }
+
+            // build tasks list
+            const items = dashboardTasks.map(t => {
+                const statusColor = t.status === 'running' ? 'text-amber-600' : (t.status === 'success' ? 'text-emerald-600' : 'text-rose-600');
+                const statusLabel = t.status === 'running' ? 'Running' : (t.status === 'success' ? 'Success' : 'Failed');
+                const subtitle = (t.mode === 'sitemap' && t.total_pages) ? ` · ${t.total_pages} pages` : (t.mode ? ` · ${t.mode}` : '');
+                const formatBadge = t.format ? `<span class="text-xs text-slate-400 ml-1">${t.format.toUpperCase()}</span>` : '';
+
+                // Build download URL: prefer file_id (GridFS cloud), fallback to saved_path
+                let downloadBtn = '';
+                if (t.status === 'success') {
+                    if (t.mode === 'single') {
+                        const params = new URLSearchParams();
+                        if (t.file_id) params.set('file_id', t.file_id);
+                        if (t.saved_path) params.set('path', t.saved_path);
+                        if (t.url) params.set('url', t.url);
+                        if (t.format) params.set('format', t.format);
+                        const dlUrl = `/api/download?${params.toString()}`;
+                        downloadBtn = `<a href="${dlUrl}" download
+                            class="flex items-center gap-1 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded text-sm border border-emerald-200 transition-colors"
+                            title="Download file">
+                            <svg class="iconify w-4 h-4" data-icon="heroicons:arrow-down-tray"></svg>
+                            Download
+                        </a>`;
+                    } else if (t.mode === 'sitemap' && t.total_pages > 0) {
+                        // Sitemap: download combined content of all pages
+                        const params = new URLSearchParams();
+                        if (t.url) params.set('url', t.url);
+                        params.set('format', t.format || 'markdown');
+                        params.set('combined', '1');
+                        const dlUrl = `/api/download_sitemap?id=${encodeURIComponent(t.id)}`;
+                        downloadBtn = `<a href="${dlUrl}" download
+                            class="flex items-center gap-1 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded text-sm border border-emerald-200 transition-colors"
+                            title="Download all pages">
+                            <svg class="iconify w-4 h-4" data-icon="heroicons:arrow-down-tray"></svg>
+                            Download All (${t.total_pages})
+                        </a>`;
+                    }
+                }
+
+                return `
+                    <div class="flex items-center justify-between py-3 border-b last:border-b-0">
+                        <div class="min-w-0 flex-1">
+                            <div class="font-medium text-slate-800 truncate">${escapeHtml(t.title)}${formatBadge}</div>
+                            <div class="text-xs text-slate-400">${t.mode || 'unknown'}${subtitle}</div>
+                        </div>
+                        <div class="ml-4 flex items-center gap-2 flex-shrink-0">
+                            <div class="text-sm ${statusColor} font-semibold">${statusLabel}</div>
+                            ${downloadBtn}
+                            ${t.status === 'success' ? `<button onclick="navigateTo('preview'); selectPreview('${t.id}');" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 rounded text-sm border border-slate-200 transition-colors">Preview</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `<div class="space-y-2">${items}</div>`;
+        }
+
+        function escapeHtml(s) {
+            if (!s) return '';
+            return s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+        }
+
+        function addCompletedTask(entry) {
+            // entry: { id, title, format, content }
+            if (!window.completedTasks) window.completedTasks = [];
+            window.completedTasks.unshift(entry);
+            // give dashboard task a reference to preview id
+            const task = dashboardTasks.find(t => t.id === entry.id);
+            if (task) task.previewId = entry.id;
+            // if preview view open, refresh select
+            const sel = document.getElementById('preview-task-select');
+            if (sel) initPreview();
+        }
+
+        startCrawlBtn.addEventListener('click', async () => {
+            const mode = getSelectedMode();      // 'single' or 'sitemap'
+            const url = (targetUrlEl && targetUrlEl.value) ? targetUrlEl.value.trim() : '';
+
+            if (!url) {
+                showMessage('Please enter a valid URL.', 'error');
+                return;
+            }
+
+            // Hub expand options
+            const hubOn = document.getElementById('hub-toggle-on');
+            const hubEnabled = hubOn && hubOn.getAttribute('aria-checked') === 'true';
+            const mustInclude = hubEnabled ? (document.getElementById('linkMustInclude')?.value || '').trim() : '';
+            const mustExclude = hubEnabled ? (document.getElementById('linkMustExclude')?.value || '').trim() : '';
+            const maxPages = parseInt(document.getElementById('maxPagesInput')?.value || '50', 10);
+
+            if (hubEnabled && !mustInclude) {
+                showMessage('Hub Expand is enabled: please fill in "Path must contain".', 'error');
+                return;
+            }
+
+            // create dashboard task
+            const taskId = 'task_' + Date.now();
+            const task = { id: taskId, title: url, mode, status: 'running', startedAt: Date.now() };
+            dashboardTasks.unshift(task);
+            renderTaskTable();
+
+            try {
+                crawlMessageEl.style.display = 'none';
+                startCrawlBtn.disabled = true;
+                startCrawlBtn.textContent = 'Running...';
+
+                const selectedFormat = formatEl ? formatEl.value : 'markdown';
+                const payload = {
+                    mode,
+                    url,
+                    format: selectedFormat,
+                    max_pages: maxPages,
+                };
+                if (hubEnabled) {
+                    payload.hub_expand = true;
+                    payload.link_path_must_include = mustInclude;
+                    if (mustExclude) payload.link_path_exclude = mustExclude;
+                }
+                const storedKey = localStorage.getItem('firecrawl_api_key');
+                if (storedKey) payload.api_key = storedKey;
+
+                const res = await authFetch('/api/crawl', {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json().catch(() => ({}));
+
+                if (!res.ok || !data.success) {
+                    task.status = 'failed';
+                    task.error = data && data.error ? data.error : 'Crawl failed';
+                    showMessage(data.error || 'Crawl failed. Please try again.', 'error');
+                    renderTaskTable();
+                    return;
+                }
+
+                // success
+                task.status = 'success';
+                if (mode === 'single') {
+                    showMessage('Page crawled successfully.', 'success');
+                    const content = data.result?.content || '';
+                    // store saved_path and file_id for download support
+                    const entry = {
+                        id: taskId,
+                        title: data.title || url,
+                        format: selectedFormat,
+                        content: content,
+                        saved_path: data.saved_path || null,
+                        file_id: data.file_id || null,
+                        url: url,
+                    };
+                    addCompletedTask(entry);
+                } else {
+                    const total = data.total_pages || (data.pages && data.pages.length) || 0;
+                    task.total_pages = total;
+                    showMessage(`Sitemap crawled successfully. Total pages: ${total}.`, 'success');
+                    const pages = data.pages || [];
+                    // combine pages into one preview entry
+                    const combined = pages.map(p => `URL: ${p.url}\n\n${p.content || ''}`).join('\n\n---\n\n');
+                    const entry = { id: taskId, title: url + ` (sitemap ${total})`, format: selectedFormat, content: combined, pages: pages, url: url };
+                    addCompletedTask(entry);
+                }
+
+                renderTaskTable();
+
+            } catch (err) {
+                console.error(err);
+                task.status = 'failed';
+                task.error = String(err);
+                renderTaskTable();
+                showMessage('Unexpected error occurred. Please check server logs.', 'error');
+            } finally {
+                startCrawlBtn.disabled = false;
+                startCrawlBtn.textContent = 'Start Crawl';
+            }
+        });
+
+        // SPA Navigation Logic
+        function navigateTo(viewId) {
+            const isLoggedIn = !!localStorage.getItem('auth_token');
+            const sidebar = document.getElementById('sidebar-user');
+            const dashboard = document.getElementById('view-dashboard');
+            const settings = document.getElementById('view-settings');
+            const preview = document.getElementById('view-preview');
+            const loginView = document.getElementById('view-login');
+            const registerView = document.getElementById('view-register');
+            const navDashboard = document.getElementById('nav-dashboard');
+            const navSettings = document.getElementById('nav-settings');
+            const navPreview = document.getElementById('nav-preview');
+
+            // Auth views — always accessible, no sidebar needed
+            if (viewId === 'login' || viewId === 'register') {
+                if (sidebar) sidebar.classList.add('hidden');
+                [dashboard, settings, preview].forEach(v => v && v.classList.add('hidden'));
+                if (loginView) loginView.classList.toggle('hidden', viewId !== 'login');
+                if (registerView) registerView.classList.toggle('hidden', viewId !== 'register');
+                return;
+            }
+
+            // All other views require authentication
+            if (!isLoggedIn) {
+                navigateTo('login');
+                return;
+            }
+
+            // Authenticated: show sidebar
+            if (sidebar) sidebar.classList.remove('hidden');
+
+            // Hide auth views
+            if (loginView) loginView.classList.add('hidden');
+            if (registerView) registerView.classList.add('hidden');
+
+            // Hide all main views first
+            [dashboard, settings, preview].forEach(v => v && v.classList.add('hidden'));
+
+            // Reset nav highlights
+            [navDashboard, navSettings, navPreview].forEach(n => {
+                if (n) { n.classList.remove('bg-brand-50', 'text-brand-900'); n.classList.add('text-slate-600'); }
+            });
+
+            if (viewId === 'dashboard') {
+                if (dashboard) dashboard.classList.remove('hidden');
+                if (navDashboard) { navDashboard.classList.add('bg-brand-50', 'text-brand-900'); navDashboard.classList.remove('text-slate-600'); }
+                updateDashboardRadios();
+            } else if (viewId === 'settings') {
+                if (settings) settings.classList.remove('hidden');
+                if (navSettings) { navSettings.classList.add('bg-brand-50', 'text-brand-900'); navSettings.classList.remove('text-slate-600'); }
+            } else if (viewId === 'preview') {
+                if (preview) preview.classList.remove('hidden');
+                if (navPreview) { navPreview.classList.add('bg-brand-50', 'text-brand-900'); navPreview.classList.remove('text-slate-600'); }
+            }
+        }
+
+        // Dashboard Visual Logic
+        function updateDashboardRadios() {
+            const radios = document.querySelectorAll('input[name="crawl_type"]');
+            radios.forEach(radio => {
+                const parent = radio.closest('label');
+                const text = parent.querySelector('span');
+                const bar = parent.querySelector('div.absolute');
+
+                radio.addEventListener('change', () => {
+                    radios.forEach(r => {
+                        const p = r.closest('label');
+                        p.querySelector('span').classList.remove('text-brand-600');
+                        p.querySelector('span').classList.add('text-slate-400');
+                        p.querySelector('div.absolute').classList.remove('bg-brand-600');
+                        p.querySelector('div.absolute').classList.add('bg-transparent');
+                    });
+                    if (radio.checked) {
+                        text.classList.remove('text-slate-400');
+                        text.classList.add('text-brand-600');
+                        bar.classList.remove('bg-transparent');
+                        bar.classList.add('bg-brand-600');
+                    }
+                });
+                if (radio.checked) {
+                    text.classList.remove('text-slate-400');
+                    text.classList.add('text-brand-600');
+                    bar.classList.remove('bg-transparent');
+                    bar.classList.add('bg-brand-600');
+                }
+            });
+        }
+
+        // Save settings and return to dashboard
+        function saveSettingsAndReturn() {
+            const mustInc = document.getElementById('settings-linkMustInclude')?.value || '';
+            const mustExc = document.getElementById('settings-linkMustExclude')?.value || '';
+            const maxP = parseInt(document.getElementById('settings-maxPages')?.value || '50', 10);
+            localStorage.setItem('crawl_linkMustInclude', mustInc);
+            localStorage.setItem('crawl_linkMustExclude', mustExc);
+            localStorage.setItem('crawl_maxPages', maxP);
+            navigateTo('dashboard');
+        }
+
+        // Load saved settings into dashboard inputs on init
+        function loadDashboardDefaults() {
+            const savedMustInc = localStorage.getItem('crawl_linkMustInclude') || '';
+            const savedMustExc = localStorage.getItem('crawl_linkMustExclude') || '';
+            const savedMax = localStorage.getItem('crawl_maxPages') || '50';
+
+            const incEl = document.getElementById('linkMustInclude');
+            const excEl = document.getElementById('linkMustExclude');
+            const maxEl = document.getElementById('maxPagesInput');
+            if (incEl && savedMustInc) incEl.value = savedMustInc;
+            if (excEl && savedMustExc) excEl.value = savedMustExc;
+            if (maxEl && savedMax) maxEl.value = savedMax;
+
+            // Load into settings page too
+            const sInc = document.getElementById('settings-linkMustInclude');
+            const sExc = document.getElementById('settings-linkMustExclude');
+            if (sInc && savedMustInc) sInc.value = savedMustInc;
+            if (sExc && savedMustExc) sExc.value = savedMustExc;
+        }
+
+        // Advanced Panel toggle
+        function toggleAdvancedPanel() {
+            const panel = document.getElementById('advanced-panel');
+            const chevron = document.getElementById('advanced-chevron');
+            if (!panel) return;
+            const isHidden = panel.classList.contains('hidden');
+            if (isHidden) {
+                panel.classList.remove('hidden');
+                if (chevron) chevron.style.transform = 'rotate(180deg)';
+            } else {
+                panel.classList.add('hidden');
+                if (chevron) chevron.style.transform = '';
+            }
+        }
+
+        // Hub Expand toggle: show/hide path filter fields
+        function toggleHubExpand(el) {
+            const onBtn = document.getElementById('hub-toggle-on');
+            const offBtn = document.getElementById('hub-toggle-off');
+            const filterFields = document.getElementById('hub-filter-fields');
+            if (!el || !onBtn || !offBtn) return;
+
+            if (el === onBtn || el.dataset.value === 'on') {
+                onBtn.classList.remove('toggle-inactive');
+                onBtn.classList.add('toggle-active');
+                onBtn.setAttribute('aria-checked', 'true');
+                offBtn.classList.remove('toggle-active');
+                offBtn.classList.add('toggle-inactive');
+                offBtn.setAttribute('aria-checked', 'false');
+                if (filterFields) filterFields.classList.remove('hidden');
+            } else {
+                offBtn.classList.remove('toggle-inactive');
+                offBtn.classList.add('toggle-active');
+                offBtn.setAttribute('aria-checked', 'true');
+                onBtn.classList.remove('toggle-active');
+                onBtn.classList.add('toggle-inactive');
+                onBtn.setAttribute('aria-checked', 'false');
+                if (filterFields) filterFields.classList.add('hidden');
+            }
+        }
+
+        // ==================== Auth Functions ====================
+
+        /**
+         * Wrapper around fetch() that automatically attaches the JWT Bearer token.
+         * If the server returns 401, the user is logged out and redirected to login.
+         */
+        async function authFetch(url, options = {}) {
+            const token = localStorage.getItem('auth_token');
+            const headers = { ...(options.headers || {}), 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            const res = await fetch(url, { ...options, headers });
+            if (res.status === 401) {
+                localStorage.removeItem('auth_token');
+                localStorage.removeItem('auth_user');
+                window.currentUser = null;
+                navigateTo('login');
+                return res;
+            }
+            return res;
+        }
+
+        // Global auth state
+        window.currentUser = null;
+
+        // Initialize auth UI from localStorage on load
+        function initAuth() {
+            const token = localStorage.getItem('auth_token');
+            const user = localStorage.getItem('auth_user');
+            if (token && user) {
+                try {
+                    window.currentUser = JSON.parse(user);
+                } catch (e) {
+                    window.currentUser = null;
+                }
+            }
+            updateAuthUI();
+        }
+
+        // Update sidebar and nav to reflect logged-in/out state
+        function updateAuthUI() {
+            const loggedOutEl = document.getElementById('sidebar-logged-out');
+            const loggedInEl = document.getElementById('sidebar-logged-in');
+            const userNameEl = document.getElementById('sidebar-user-name');
+            const userEmailEl = document.getElementById('sidebar-user-email');
+            const avatarEl = document.getElementById('user-avatar');
+
+            if (window.currentUser) {
+                if (loggedOutEl) loggedOutEl.classList.add('hidden');
+                if (loggedInEl) loggedInEl.classList.remove('hidden');
+                const u = window.currentUser;
+                if (userNameEl) userNameEl.textContent = `${u.firstName} ${u.lastName}`;
+                if (userEmailEl) userEmailEl.textContent = u.email;
+                if (avatarEl) {
+                    avatarEl.textContent = `${(u.firstName || '')[0] || ''}${(u.lastName || '')[0] || ''}`.toUpperCase();
+                }
+            } else {
+                if (loggedOutEl) loggedOutEl.classList.remove('hidden');
+                if (loggedInEl) loggedInEl.classList.add('hidden');
+            }
+        }
+
+        // Toggle password field visibility
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+            const icon = btn.querySelector('.iconify');
+            if (icon) {
+                icon.setAttribute('data-icon', isPassword ? 'heroicons:eye-slash' : 'heroicons:eye');
+            }
+        }
+
+        // Password strength indicator
+        function checkPasswordStrength(password) {
+            const container = document.getElementById('password-strength');
+            const bars = [
+                document.getElementById('str-1'),
+                document.getElementById('str-2'),
+                document.getElementById('str-3'),
+                document.getElementById('str-4'),
+            ];
+            const label = document.getElementById('str-label');
+            if (!container || !bars[0]) return;
+
+            if (!password) {
+                container.classList.add('hidden');
+                return;
+            }
+            container.classList.remove('hidden');
+
+            let score = 0;
+            if (password.length >= 8) score++;
+            if (password.length >= 12) score++;
+            if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
+            if (/[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password)) score++;
+
+            const colors = ['bg-rose-400', 'bg-orange-400', 'bg-yellow-400', 'bg-brand-500'];
+            const labels = ['Too short', 'Fair', 'Good', 'Strong'];
+            bars.forEach((b, i) => {
+                b.className = `h-1 flex-1 rounded-full transition-colors ${i < score ? colors[score - 1] : 'bg-slate-200'}`;
+            });
+            if (label) label.textContent = labels[Math.max(0, score - 1)];
+        }
+
+        // Confirm password match check
+        function checkPasswordMatch() {
+            const pw = document.getElementById('reg-password')?.value || '';
+            const confirm = document.getElementById('reg-confirm')?.value || '';
+            const errEl = document.getElementById('confirm-error');
+            if (!confirm) {
+                if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+                return;
+            }
+            if (pw !== confirm) {
+                if (errEl) { errEl.textContent = 'Passwords do not match.'; errEl.classList.remove('hidden'); }
+            } else {
+                if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+            }
+        }
+
+        // Handle login form submission
+        async function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email')?.value?.trim() || '';
+            const password = document.getElementById('login-password')?.value || '';
+            const errEl = document.getElementById('login-error');
+            const btn = document.getElementById('login-submit');
+
+            if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+            if (btn) { btn.disabled = true; btn.textContent = 'Logging in...'; }
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password }),
+                });
+                const data = await res.json().catch(() => ({}));
+
+                if (!res.ok || !data.success) {
+                    if (errEl) { errEl.textContent = data.error || 'Login failed.'; errEl.classList.remove('hidden'); }
+                    return;
+                }
+
+                // Store token and user
+                localStorage.setItem('auth_token', data.token);
+                localStorage.setItem('auth_user', JSON.stringify(data.user));
+                window.currentUser = data.user;
+                updateAuthUI();
+                navigateTo('dashboard');
+
+            } catch (err) {
+                if (errEl) { errEl.textContent = 'Network error. Please try again.'; errEl.classList.remove('hidden'); }
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Log In'; }
+            }
+        }
+
+        // Handle register form submission
+        async function handleRegister(event) {
+            event.preventDefault();
+            const firstName = document.getElementById('reg-firstName')?.value?.trim() || '';
+            const lastName = document.getElementById('reg-lastName')?.value?.trim() || '';
+            const email = document.getElementById('reg-email')?.value?.trim() || '';
+            const password = document.getElementById('reg-password')?.value || '';
+            const confirm = document.getElementById('reg-confirm')?.value || '';
+            const errEl = document.getElementById('register-error');
+            const btn = document.getElementById('register-submit');
+
+            if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+
+            if (password !== confirm) {
+                if (errEl) { errEl.textContent = 'Passwords do not match.'; errEl.classList.remove('hidden'); }
+                return;
+            }
+
+            if (btn) { btn.disabled = true; btn.textContent = 'Creating account...'; }
+
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ firstName, lastName, email, password }),
+                });
+                const data = await res.json().catch(() => ({}));
+
+                if (!res.ok || !data.success) {
+                    if (errEl) { errEl.textContent = data.error || 'Registration failed.'; errEl.classList.remove('hidden'); }
+                    return;
+                }
+
+                // Auto-login after register
+                localStorage.setItem('auth_token', data.token);
+                localStorage.setItem('auth_user', JSON.stringify(data.user));
+                window.currentUser = data.user;
+                updateAuthUI();
+                navigateTo('dashboard');
+
+            } catch (err) {
+                if (errEl) { errEl.textContent = 'Network error. Please try again.'; errEl.classList.remove('hidden'); }
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Create Account'; }
+            }
+        }
+
+        // Handle logout
+        async function handleLogout() {
+            const token = localStorage.getItem('auth_token');
+            if (token) {
+                try {
+                    await fetch('/api/auth/logout', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` },
+                    });
+                } catch (e) {
+                    // Ignore logout API errors
+                }
+            }
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('auth_user');
+            window.currentUser = null;
+            updateAuthUI();
+            navigateTo('login');
+        }
+
+        // Replica Toggle Logic (supports element or event)
+        function toggleBtn(eOrEl) {
+            // Determine the element (handle both direct element and event passed from inline handlers)
+            let el = (eOrEl && eOrEl.currentTarget) ? eOrEl.currentTarget : eOrEl;
+            if (!el) return;
+            // If a child text node or inner element was clicked, find nearest .toggle-btn
+            if (!el.classList || !el.classList.contains('toggle-btn')) {
+                el = el.closest ? el.closest('.toggle-btn') : el;
+            }
+            if (!el) return;
+
+            const parent = el.parentElement;
+            const btns = parent.querySelectorAll('.toggle-btn');
+
+            // Reset all and mark aria-checked=false
+            btns.forEach(b => {
+                b.classList.remove('toggle-active');
+                b.classList.add('toggle-inactive');
+                b.setAttribute('aria-checked', 'false');
+            });
+
+            // Activate chosen and set aria-checked=true
+            el.classList.remove('toggle-inactive');
+            el.classList.add('toggle-active');
+            el.setAttribute('aria-checked', 'true');
+        }
+
+        // Keyboard accessibility for radio-like toggles (Enter / Space)
+        function initToggleKeyboard() {
+            const radios = document.querySelectorAll('#view-settings [role="radio"]');
+            radios.forEach(r => {
+                r.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggleBtn(e);
+                    }
+                });
+            });
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            initAuth();
+            updateDashboardRadios();
+            initToggleKeyboard();
+            loadTasks();
+            loadDashboardDefaults();
+        });
+
+        // Data Preview: completed tasks (populated from backend)
+        window.completedTasks = [];
+
+        function initPreview() {
+            const sel = document.getElementById('preview-task-select');
+            if (!sel) return;
+            sel.innerHTML = '';
+            const tasks = window.completedTasks || [];
+            tasks.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t.id;
+                opt.textContent = t.title + ' — ' + t.format;
+                sel.appendChild(opt);
+            });
+            // select first
+            if (tasks.length) {
+                sel.value = tasks[0].id;
+                renderPreview();
+            }
+        }
+
+        async function loadTasks() {
+            try {
+                const r = await authFetch('/api/tasks');
+                if (!r.ok) return;
+                const data = await r.json().catch(() => ({}));
+                const tasks = data.tasks || [];
+                // normalize into completedTasks array used by preview
+                window.completedTasks = tasks.map(t => ({
+                    id: t.task_id || t.id || ('task_' + Date.now()),
+                    title: t.title || t.url || 'Untitled',
+                    mode: t.mode || 'unknown',
+                    format: t.format || '',
+                    total_crawled: t.total_crawled || 0,
+                    created_at: t.created_at || '',
+                    content: t.content || '',
+                    saved_path: t.saved_path || null,
+                    file_id: t.file_id || null,
+                    url: t.url || '',
+                    pages: t.pages || null,
+                }));
+
+                // build dashboardTasks summary (with download fields)
+                dashboardTasks = window.completedTasks.map(t => ({
+                    id: t.id,
+                    title: t.title,
+                    mode: t.mode,
+                    format: t.format || '',
+                    url: t.url || '',
+                    status: 'success',
+                    total_pages: t.total_crawled || 0,
+                    saved_path: t.saved_path || null,
+                    file_id: t.file_id || null,
+                }));
+
+                renderTaskTable();
+                initPreview();
+            } catch (e) {
+                console.warn('Failed to load tasks', e);
+            }
+        }
+
+        function renderPreview() {
+            const sel = document.getElementById('preview-task-select');
+            const code = document.getElementById('preview-code');
+            const fmt = document.getElementById('preview-format');
+            if (!sel || !code || !fmt) return;
+            const id = sel.value;
+            const tasks = window.completedTasks || [];
+            const task = tasks.find(t => t.id === id) || tasks[0] || { format: '', content: '' };
+            fmt.textContent = (task.format || '').toUpperCase();
+            // show cached content if present
+            code.textContent = task.content || 'Loading preview...';
+
+            // If task points to saved files, lazily fetch the raw file(s) to populate preview
+            (async () => {
+                try {
+                    // Case 1: single page with saved_path (local file)
+                    if (task && task.saved_path && (!task.content || task.content === '')) {
+                        const r = await authFetch('/api/raw_file?path=' + encodeURIComponent(task.saved_path));
+                        if (r.ok) {
+                            const txt = await r.text();
+                            code.textContent = txt;
+                            task.content = txt;
+                        } else {
+                            code.textContent = 'Unable to load saved file.';
+                        }
+                    }
+                    // Case 2: single page with file_id (MongoDB GridFS)
+                    else if (task && task.pages && task.pages.length === 1 && task.pages[0].file_id && (!task.content || task.content === '')) {
+                        const r = await authFetch('/api/page_content/' + task.pages[0].file_id);
+                        if (r.ok) {
+                            const txt = await r.text();
+                            code.textContent = txt;
+                            task.content = txt;
+                        } else {
+                            code.textContent = 'Unable to load saved file.';
+                        }
+                    }
+                    // Case 3: sitemap pages with saved_paths (local files)
+                    else if (task && Array.isArray(task.pages) && task.pages.some(p => p.saved_path) && (!task.content || task.content === '')) {
+                        const parts = [];
+                        for (const p of task.pages) {
+                            if (p && p.saved_path) {
+                                try {
+                                    const r = await authFetch('/api/raw_file?path=' + encodeURIComponent(p.saved_path));
+                                    if (r.ok) {
+                                        const txt = await r.text();
+                                        parts.push('URL: ' + (p.url || '') + '\n\n' + txt);
+                                        continue;
+                                    }
+                                } catch (e) {}
+                            }
+                            parts.push('URL: ' + (p.url || '') + '\n\n' + (p.content || ''));
+                        }
+                        const combined = parts.join('\n\n---\n\n');
+                        code.textContent = combined;
+                        task.content = combined;
+                    }
+                    // Case 4: sitemap pages with file_ids (MongoDB GridFS)
+                    else if (task && Array.isArray(task.pages) && task.pages.some(p => p.file_id) && (!task.content || task.content === '')) {
+                        const parts = [];
+                        for (const p of task.pages) {
+                            if (p && p.file_id) {
+                                try {
+                                    const r = await authFetch('/api/page_content/' + p.file_id);
+                                    if (r.ok) {
+                                        const txt = await r.text();
+                                        parts.push('URL: ' + (p.url || '') + (p.subfolder ? ' [' + p.subfolder + ']' : '') + '\n\n' + txt);
+                                        continue;
+                                    }
+                                } catch (e) {}
+                            }
+                            parts.push('URL: ' + (p.url || '') + '\n\n' + (p.content || ''));
+                        }
+                        const combined = parts.join('\n\n---\n\n');
+                        code.textContent = combined;
+                        task.content = combined;
+                    }
+                    // Case 5: fallback to cached content
+                    else {
+                        // keep existing content
+                    }
+                } catch (e) {
+                    console.warn('Failed to load preview content', e);
+                }
+            })();
+        }
+
+        function selectPreview(id) {
+            // ensure latest tasks are in the select, then choose the id
+            initPreview();
+            const sel = document.getElementById('preview-task-select');
+            if (!sel) return;
+            // try to set the value to the provided id
+            const opt = Array.from(sel.options).find(o => o.value === id);
+            if (opt) {
+                sel.value = id;
+                renderPreview();
+                navigateTo('preview');
+            } else {
+                // fallback: open preview view and show first
+                navigateTo('preview');
+            }
+        }
+
+        async function copyPreview() {
+            const code = document.getElementById('preview-code');
+            if (!code) return;
+            try {
+                const sel = document.getElementById('preview-task-select');
+                const id = sel ? sel.value : null;
+                const tasks = window.completedTasks || [];
+                const task = tasks.find(t => t.id === id) || tasks[0] || null;
+
+                let toCopy = '';
+
+                if (task && task.saved_path) {
+                    // single page: fetch raw file from backend
+                    try {
+                        const r = await authFetch('/api/raw_file?path=' + encodeURIComponent(task.saved_path));
+                        toCopy = r.ok ? await r.text() : code.textContent;
+                    } catch (e) {
+                        toCopy = code.textContent;
+                    }
+                } else if (task && task.pages && task.pages.length === 1 && task.pages[0].file_id) {
+                    // single page: fetch from MongoDB GridFS
+                    try {
+                        const r = await authFetch('/api/page_content/' + task.pages[0].file_id);
+                        toCopy = r.ok ? await r.text() : code.textContent;
+                    } catch (e) {
+                        toCopy = code.textContent;
+                    }
+                } else if (task && Array.isArray(task.pages)) {
+                    // sitemap: try MongoDB GridFS first, then local files
+                    const parts = [];
+                    for (const p of task.pages) {
+                        let partContent = '';
+                        if (p && p.file_id) {
+                            try {
+                                const r = await authFetch('/api/page_content/' + p.file_id);
+                                if (r.ok) {
+                                    partContent = await r.text();
+                                    parts.push('URL: ' + (p.url || '') + (p.subfolder ? ' [' + p.subfolder + ']' : '') + '\n\n' + partContent);
+                                    continue;
+                                }
+                            } catch (e) {}
+                        }
+                        if (p && p.saved_path) {
+                            try {
+                                const r = await authFetch('/api/raw_file?path=' + encodeURIComponent(p.saved_path));
+                                if (r.ok) {
+                                    const txt = await r.text();
+                                    parts.push('URL: ' + (p.url || '') + '\n\n' + txt);
+                                    continue;
+                                }
+                            } catch (e) {}
+                        }
+                        parts.push('URL: ' + (p.url || '') + '\n\n' + (p.content || ''));
+                    }
+                    toCopy = parts.join('\n\n---\n\n');
+                } else {
+                    toCopy = code.textContent;
+                }
+
+                await navigator.clipboard.writeText(toCopy);
+                const btn = document.getElementById('preview-copy');
+                if (btn) {
+                    btn.innerHTML = '<svg class="iconify w-5 h-5" data-icon="mdi:check"></svg>';
+                    setTimeout(() => { if (btn) btn.innerHTML = '<svg class="iconify w-5 h-5" data-icon="mdi:content-copy"></svg>'; }, 1200);
+                }
+            } catch (e) {
+                console.warn('copy failed', e);
+            }
+        }
+
+        // initialize preview when view is first shown
+        const origNavigateTo = navigateTo;
+        window.navigateTo = function (viewId) {
+            origNavigateTo(viewId);
+            if (viewId === 'preview') {
+                initPreview();
+            }
+        }
+
+        // API modal helpers
+        function openApiModal() {
+            const input = document.getElementById('firecrawlKeyInput');
+            if (input) input.value = localStorage.getItem('firecrawl_api_key') || '';
+            document.getElementById('api-modal').classList.remove('hidden');
+        }
+
+        function saveApiKey() {
+            const input = document.getElementById('firecrawlKeyInput');
+            if (!input) return;
+            const v = (input.value || '').trim();
+            if (v) localStorage.setItem('firecrawl_api_key', v); else localStorage.removeItem('firecrawl_api_key');
+            document.getElementById('api-modal').classList.add('hidden');
+        }
+
+        // Modal Escape Key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') document.getElementById('api-modal').classList.add('hidden');
+        });
+    </script>
+</body>
+
+</html>
